@@ -22,9 +22,23 @@ import { api } from '@/lib/api';
 import { API, SOCKET_EVENTS } from '@/lib/constants';
 import { GUARD_PASS_DIRECTORY, GUARD_ROLL_DIRECTORY } from '@/lib/demoData';
 
-const DEVICE_ID = 'gate-terminal-01';
-const OFFLINE_QUEUE_KEY = 'opendoor_guard_offline_queue_v1';
-const REVOKED_JTIS_KEY = 'opendoor_guard_revoked_jtis_v1';
+const TERMINAL_ID_KEY = 'opendoor_guard_device_id_v1';
+const DEFAULT_DEVICE_ID = 'gate-terminal-01';
+
+const getOfflineQueueKey = (live) =>
+  live ? 'opendoor_guard_offline_queue_live_v1' : 'opendoor_guard_offline_queue_demo_v1';
+
+const getRevokedJtisKey = (live) =>
+  live ? 'opendoor_guard_revoked_jtis_live_v1' : 'opendoor_guard_revoked_jtis_demo_v1';
+
+function readStoredDeviceId() {
+  try {
+    const saved = localStorage.getItem(TERMINAL_ID_KEY)?.trim();
+    return saved || DEFAULT_DEVICE_ID;
+  } catch {
+    return DEFAULT_DEVICE_ID;
+  }
+}
 
 function readStoredJson(key, fallback) {
   try {
@@ -48,18 +62,29 @@ function decodeJwtPayloadUnsafe(token) {
 }
 
 export default function GuardScannerPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const isLive = Boolean(user && !user.isDemo);
+  const awaitingLiveRestore =
+    authLoading && typeof window !== 'undefined' && localStorage.getItem('od_session_hint') === '1';
 
-  const [scanInput, setScanInput] = useState(isLive ? '' : 'jti_9a2f7c01e4');
+  const [deviceId, setDeviceId] = useState(readStoredDeviceId);
+  const [scanInput, setScanInput] = useState(() =>
+    isLive || awaitingLiveRestore ? '' : 'jti_9a2f7c01e4'
+  );
   const [direction, setDirection] = useState('exit');
   const [gateName, setGateName] = useState('Main North Gate');
-  const [verdictResult, setVerdictResult] = useState(isLive ? null : GUARD_PASS_DIRECTORY['jti_9a2f7c01e4']);
+  const [verdictResult, setVerdictResult] = useState(() =>
+    isLive || awaitingLiveRestore ? null : GUARD_PASS_DIRECTORY['jti_9a2f7c01e4']
+  );
 
   const [offlineMode, setOfflineMode] = useState(false);
-  const [queuedScans, setQueuedScans] = useState(() => readStoredJson(OFFLINE_QUEUE_KEY, []));
-  const [revokedJtis, setRevokedJtis] = useState(() => readStoredJson(REVOKED_JTIS_KEY, []));
+  const [queuedScans, setQueuedScans] = useState(() =>
+    readStoredJson(getOfflineQueueKey(isLive), [])
+  );
+  const [revokedJtis, setRevokedJtis] = useState(() =>
+    readStoredJson(getRevokedJtisKey(isLive), [])
+  );
 
   const [rollQuery, setRollQuery] = useState('');
   const [lookupResult, setLookupResult] = useState(null);
@@ -69,8 +94,8 @@ export default function GuardScannerPage() {
   const [manualReason, setManualReason] = useState('');
   const [manualBusy, setManualBusy] = useState(false);
 
-  const [scanHistory, setScanHistory] = useState(
-    isLive
+  const [scanHistory, setScanHistory] = useState(() =>
+    isLive || awaitingLiveRestore
       ? []
       : [
           {
@@ -92,27 +117,48 @@ export default function GuardScannerPage() {
         ]
   );
 
-  // Persist offline queue & revocation cache
+  // Persist terminal ID, namespaced offline queue & revocation cache
   useEffect(() => {
     try {
-      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queuedScans));
+      const clean = deviceId.trim() || DEFAULT_DEVICE_ID;
+      localStorage.setItem(TERMINAL_ID_KEY, clean);
     } catch {
       // Ignore storage quota errors
     }
-  }, [queuedScans]);
+  }, [deviceId]);
+
+  useEffect(() => {
+    setQueuedScans(readStoredJson(getOfflineQueueKey(isLive), []));
+    setRevokedJtis(readStoredJson(getRevokedJtisKey(isLive), []));
+    if (isLive) {
+      setScanInput('');
+      setVerdictResult(null);
+      setScanHistory([]);
+    }
+  }, [isLive]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(REVOKED_JTIS_KEY, JSON.stringify(revokedJtis));
+      localStorage.setItem(getOfflineQueueKey(isLive), JSON.stringify(queuedScans));
     } catch {
       // Ignore storage quota errors
     }
-  }, [revokedJtis]);
+  }, [isLive, queuedScans]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(getRevokedJtisKey(isLive), JSON.stringify(revokedJtis));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [isLive, revokedJtis]);
+
+  const activeDeviceId = deviceId.trim() || DEFAULT_DEVICE_ID;
 
   const loadSyncStatus = useCallback(async () => {
     if (!isLive) return;
     try {
-      const res = await api.get(`${API.GUARD.SYNC_STATUS}?deviceId=${encodeURIComponent(DEVICE_ID)}`);
+      const res = await api.get(`${API.GUARD.SYNC_STATUS}?deviceId=${encodeURIComponent(activeDeviceId)}`);
       const data = res?.data ?? {};
       if (Array.isArray(data.revokedPasses)) {
         const jtis = data.revokedPasses.map((r) => r.qrJti).filter(Boolean);
@@ -133,7 +179,7 @@ export default function GuardScannerPage() {
     } catch {
       // Offline / keep cached revocations
     }
-  }, [isLive]);
+  }, [isLive, activeDeviceId]);
 
   useEffect(() => {
     loadSyncStatus();
@@ -216,6 +262,7 @@ export default function GuardScannerPage() {
   };
 
   const runVerification = async (tokenOverride) => {
+    setVerdictResult(null);
     const raw = (tokenOverride ?? scanInput).trim();
     if (!raw) {
       addToast('Paste a signed QR JWT or JTI payload first.', 'warning');
@@ -272,7 +319,7 @@ export default function GuardScannerPage() {
 
     try {
       const res = await api.post(API.GUARD.SCAN, {
-        deviceId: DEVICE_ID,
+        deviceId: activeDeviceId,
         scans: [scanItem],
       });
       const result = res?.data?.results?.[0];
@@ -320,7 +367,7 @@ export default function GuardScannerPage() {
     }
     try {
       const res = await api.post(API.GUARD.SCAN, {
-        deviceId: DEVICE_ID,
+        deviceId: activeDeviceId,
         scans: queuedScans,
       });
       const results = res?.data?.results ?? [];
@@ -339,6 +386,8 @@ export default function GuardScannerPage() {
 
   const handleLiveLookup = async (e) => {
     e.preventDefault();
+    setVerdictResult(null);
+    setLookupResult(null);
     const q = rollQuery.trim();
     if (!q || !isLive) return;
     setLookupLoading(true);
@@ -371,7 +420,7 @@ export default function GuardScannerPage() {
         direction,
         gateName,
         manualReason: manualReason.trim(),
-        deviceId: DEVICE_ID,
+        deviceId: activeDeviceId,
       });
       setManualReason('');
       addToast('Manual gate override recorded with permanent audit & warden alert.', 'success');
@@ -401,7 +450,7 @@ export default function GuardScannerPage() {
         >
           <div>
             <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
-              Main Gate Security Terminal · {DEVICE_ID}
+              Main Gate Security Terminal · {activeDeviceId}
             </p>
             <h1 className="od-heading-xl" style={{ color: 'var(--text-inverse)' }}>
               Guard QR Scanner &amp; Roll Lookup HUD
@@ -409,6 +458,21 @@ export default function GuardScannerPage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <label htmlFor="guard-device-id" className="od-sr-only">
+              Terminal Device ID
+            </label>
+            <input
+              id="guard-device-id"
+              className="od-guard-input"
+              style={{ width: '160px', paddingBlock: '5px', fontSize: '12px' }}
+              value={deviceId}
+              onChange={(e) => setDeviceId(e.target.value)}
+              onBlur={() => {
+                if (!deviceId.trim()) setDeviceId(DEFAULT_DEVICE_ID);
+              }}
+              placeholder="gate-terminal-01"
+              title="Terminal Device ID"
+            />
             <Badge variant={offlineMode ? 'warning' : 'success'} dot size="md">
               {offlineMode ? `Offline Batch (${queuedScans.length} Queued)` : 'Online · Anti-Replay Active'}
             </Badge>
