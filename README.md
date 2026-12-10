@@ -19,6 +19,7 @@
 - [Environment Variables](#-environment-variables)
 - [API Health Check & Endpoints](#-api-health-check--endpoints)
 - [Architecture & Design Documents](#-architecture--design-documents)
+- [Multi-Lane Development with Nucleus](#-multi-lane-development-with-nucleus)
 - [Work Logging Protocol](#-work-logging-protocol)
 - [Implementation Roadmap](#-implementation-roadmap)
 
@@ -208,6 +209,18 @@ For deep-dive specifications, refer to the documentation in [`DOCS/`](file:///C:
 
 ---
 
+## ⚛️ Multi-Lane Development with Nucleus
+
+Opendoor was developed using **Nucleus** in an `engineering` multiplayer room (`opendoor`) with parallel, contract-driven agent lanes:
+
+1. **Core / Initiator (`initiator`):** Authored living contracts (`CONTRACT/api.md`, `CONTRACT/design-tokens.md`, `CONTRACT/session-plan.md`, and `CONTRACT/specs/*`), decomposed the build into dependency-ordered tasks, reviewed submissions, and ran final go-live verification.
+2. **Backend Lane (`backend`):** Implemented the modular Express API (`auth`, `users`, `hostels`, `bookings`, `payments`, `dues`, `gatepass`, `scans`, `messaging`, `notifications`, `admin`), PostgreSQL + in-memory parity store, Socket.io gateway, and 7 background sweeper jobs against the frozen `CONTRACT/api.md`.
+3. **Frontend Lane (`frontend`):** Built the Architectural Luxury & Civic Precision UI (`client/`), WebGL-by-default 3D Wing & Digital GatePass showcase, and live REST + Socket.io portal wiring while inspecting live backend implementations via `.nucleus/shadows/backend/`.
+4. **QA Lane (`qa`):** Executed backend test suites, Vite production builds, live full-stack E2E REST + Socket.io verification, and Playwright + Chrome DevTools audits across desktop (`1440x900`), tablet (`768x1024`), and mobile (`375x812`).
+5. **Automated Critique Gate:** Every task submission (`in_review`) was gated by deterministic checks (`npm --prefix server test` and `npm --prefix client run build`) before approval.
+
+---
+
 ## 📝 Work Logging Protocol
 
 This project follows a strict daily logging protocol recorded in [`logs/`](file:///C:/Users/kshit/cs/project/opendoor/logs):
@@ -219,11 +232,13 @@ This project follows a strict daily logging protocol recorded in [`logs/`](file:
 ## 🗺️ Implementation Roadmap
 
 - [x] **Core Server Foundation**: Express ESM setup, Zod env loader, standardized response formatters, centralized error handler.
-- [x] **Security & Cryptographic Utilities**: Argon2id password hashing, JWT token rotation helpers, Super Admin TOTP MFA.
-- [ ] **Auth & RBAC Module**: Register, Login, Refresh, Logout, and Role/Hostel Authorization Middleware.
-- [ ] **GatePass & Rules Engine**: Offline QR minting, warden queue, pass extension state machine.
-- [ ] **Guard Scanner & Sync Processing**: Anti-replay validation, batch sync, dead-phone roll lookup.
-- [ ] **Visual Bed Booking Module**: 10-minute soft-lock management and room-change workflows.
-- [ ] **Payments & Webhooks**: Razorpay order minting, HMAC verification, PDF receipts.
-- [ ] **Real-Time WebSockets**: Socket.io event catalog implementation.
-- [ ] **Database Persistence**: PostgreSQL `pg` repository wiring and migrations.
+- [x] **Security & Cryptographic Utilities**: Argon2id password hashing, JWT token rotation helpers, Super Admin TOTP MFA (`/auth/mfa/verify`).
+- [x] **Auth & RBAC Module**: Register, Login, Refresh, Logout, Forgot/Reset Password, and Role/Hostel Authorization Middleware.
+- [x] **Visual Bed Booking Module**: 10-minute soft-lock management, single `+10m` extension, room-change, and vacate workflows.
+- [x] **Payments & Webhooks**: Razorpay order minting, HMAC signature verification, raw-body webhooks, and dues/dispute ledger.
+- [x] **GatePass & Rules Engine**: Offline QR JWT minting, warden queue, pass extension state machine, and weekday/weekend/holiday rules.
+- [x] **Guard Scanner & Sync Processing**: Anti-replay validation, batch sync, dead-phone roll lookup, and audited manual entries.
+- [x] **Real-Time WebSockets & Background Jobs**: Socket.io event catalog (`bed:*`, `gatepass:*`, `scan:result`, `alert:late`, `payment:status`) and 7 cron sweeper jobs.
+- [x] **Database Persistence & Seed**: PostgreSQL 15+ (`DOCS/schema.sql`) pool/migrations with automatic in-memory parity store and campus seed data.
+- [x] **Frontend Design System, 3D Hero & Full Portals (`client/`)**: Architectural Luxury & Civic Precision palette (`CONTRACT/design-tokens.md`), WebGL-by-default 3D Wing & GatePass Explorer (`/`), Auth (`/login`, `/register`, `/forgot-password`, `/mfa-verify`), Student, Warden, Guard HUD, Super Admin Console, and Profile Settings wired to live `/api/v1/*` + Socket.io with Demo Mode fallback.
+- [x] **QA & E2E Verification**: 9 backend test suites (28 tests), Vite production build, live full-stack E2E + Playwright responsive/3D/contrast audit (`logs/qa/qa_full_stack_audit_2026-12-10.txt`).
