@@ -1,11 +1,27 @@
+import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import useCountdown from '@/hooks/useCountdown';
 
 /**
- * Displays a live tabular countdown to an expiry timestamp.
+ * Displays a live tabular countdown to an expiry timestamp and notifies
+ * callers once per deadline when the timer reaches expiry.
  */
-export default function CountdownTimer({ expiresAt, className }) {
+export default function CountdownTimer({ expiresAt, onExpire, className }) {
   const { minutes, seconds, isExpired, isUrgent } = useCountdown(expiresAt);
+  const firedForRef = useRef(null);
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
+  useEffect(() => {
+    if (!expiresAt) {
+      firedForRef.current = null;
+      return;
+    }
+    if (isExpired && firedForRef.current !== expiresAt) {
+      firedForRef.current = expiresAt;
+      onExpireRef.current?.();
+    }
+  }, [expiresAt, isExpired]);
 
   if (isExpired) {
     return (
