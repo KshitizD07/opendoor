@@ -1,395 +1,377 @@
-/**
- * ProfileSettingsPage.jsx — task-frontend-02
- *
- * Renders the User Profile Settings page. Consumes:
- *   GET  /api/v1/users/profile   (loads current data)
- *   PUT  /api/v1/users/profile   (saves edits: fullName, phone, gender)
- *
- * API shape is taken verbatim from CONTRACT/api.md §§ 3-4.
- * Mutable fields  : fullName, phone, gender
- * Immutable fields: id, universityId, rollNumber, email, role, status (display-only)
- */
-
 import { useEffect, useState } from 'react';
-import useProfile from '../hooks/useProfile.js';
-import styles from './ProfileSettingsPage.module.css';
+import { Bell, Lock, Pencil, Home } from 'lucide-react';
+import RoleShell from '@/components/layout/RoleShell';
+import PageHeader from '@/components/layout/PageHeader';
+import { Card, CardBody, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/Card';
+import Input, { Select } from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
+import Badge from '@/components/ui/Badge';
+import StatusBadge from '@/components/shared/StatusBadge';
+import { useToast } from '@/context/ToastContext';
+import useAuth from '@/hooks/useAuth';
+import useProfile from '@/hooks/useProfile';
+import { api } from '@/lib/api';
+import { API } from '@/lib/constants';
+import { DEMO_PROFILE } from '@/lib/demoData';
 
-// ── Small utility components ──────────────────────────────────────────────────
+const DEFAULT_PREFS = {
+  channel: 'both',
+  emailNotifications: true,
+  pushNotifications: true,
+  gatepassUpdates: true,
+  dueAlerts: true,
+  emergencyAlerts: true,
+  announcements: true,
+};
 
-function StatusBadge({ status }) {
-  const map = {
-    pending_verification: { label: 'Pending Verification', cls: styles.badgeWarning },
-    active:               { label: 'Active',               cls: styles.badgeSuccess },
-    suspended:            { label: 'Suspended',            cls: styles.badgeDanger  },
-  };
-  const { label, cls } = map[status] ?? { label: status, cls: styles.badgeDefault };
-  return <span className={`${styles.badge} ${cls}`}>{label}</span>;
-}
-
-function RoleBadge({ role }) {
-  const labels = {
-    student:     'Student',
-    warden:      'Warden',
-    guard:       'Guard',
-    super_admin: 'Super Admin',
-  };
-  return (
-    <span className={`${styles.badge} ${styles.badgePrimary}`}>
-      {labels[role] ?? role}
-    </span>
-  );
-}
-
-function FormField({ id, label, value, onChange, type = 'text', readOnly = false, hint }) {
-  return (
-    <div className={styles.formField}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type={type}
-        value={value ?? ''}
-        onChange={onChange}
-        readOnly={readOnly}
-        className={`${styles.input} ${readOnly ? styles.inputReadOnly : ''}`}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function GenderSelect({ value, onChange, disabled }) {
-  return (
-    <div className={styles.formField}>
-      <label htmlFor="gender" className={styles.label}>
-        Gender
-      </label>
-      <select
-        id="gender"
-        value={value ?? ''}
-        onChange={onChange}
-        disabled={disabled}
-        className={styles.select}
-      >
-        <option value="">— Not specified —</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-        <option value="other">Other</option>
-      </select>
-    </div>
-  );
-}
-
-// ── Toast notification ────────────────────────────────────────────────────────
-
-function Toast({ message, type, onDismiss }) {
-  if (!message) return null;
-  const cls = type === 'success' ? styles.toastSuccess : styles.toastError;
-  return (
-    <div className={`${styles.toast} ${cls}`} role="alert">
-      <span>{message}</span>
-      <button className={styles.toastClose} onClick={onDismiss} aria-label="Dismiss notification">
-        ✕
-      </button>
-    </div>
-  );
-}
-
-// ── Main Page ─────────────────────────────────────────────────────────────────
+const PREF_TOGGLES = [
+  { key: 'emailNotifications', label: 'Email Notifications', desc: 'Receive receipts and pass verdicts via university email.' },
+  { key: 'pushNotifications', label: 'Push / Live Alerts', desc: 'Real-time Socket.io & browser alerts for lock timers and scans.' },
+  { key: 'gatepassUpdates', label: 'GatePass Status Updates', desc: 'Notify on warden approval, rejection, or extension decisions.' },
+  { key: 'dueAlerts', label: 'Dues & Fee Reminders', desc: 'Remind before invoice due dates or newly levied fines.' },
+  { key: 'emergencyAlerts', label: 'Emergency & Curfew Alerts', desc: 'Critical campus safety and overdue curfew notifications.' },
+  { key: 'announcements', label: 'Hostel Announcements', desc: 'Maintenance schedules and booking round notices.' },
+];
 
 export default function ProfileSettingsPage() {
-  const { profile, loading, saving, error, saveError, fetchProfile, updateProfile } =
-    useProfile();
+  const { user } = useAuth();
+  const { addToast } = useToast();
+  const { profile: apiProfile, saving, fetchProfile, updateProfile } = useProfile();
 
-  // Local form state (controlled)
-  const [form, setForm] = useState({ fullName: '', phone: '', gender: '' });
+  const [offlineMode, setOfflineMode] = useState(false);
+  const [profile, setProfile] = useState(DEMO_PROFILE);
+  const [form, setForm] = useState({
+    fullName: DEMO_PROFILE.fullName,
+    phone: DEMO_PROFILE.phone,
+    gender: DEMO_PROFILE.gender,
+  });
   const [isDirty, setIsDirty] = useState(false);
-  const [toast, setToast] = useState({ message: '', type: 'success' });
 
-  // Seed form once profile loads
-  useEffect(() => {
-    fetchProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [prefsDirty, setPrefsDirty] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+
+  const isLive = Boolean(user && !user.isDemo);
 
   useEffect(() => {
-    if (profile) {
+    if (isLive || localStorage.getItem('od_session_hint') === '1') {
+      fetchProfile().catch(() => setOfflineMode(true));
+      api
+        .get(API.NOTIFICATIONS.PREFERENCES, { skipRefresh: true })
+        .then((res) => {
+          const loaded = res?.data?.preferences;
+          if (loaded) {
+            setPrefs((prev) => ({ ...prev, ...loaded }));
+            setPrefsDirty(false);
+          }
+        })
+        .catch(() => {});
+    } else {
+      setOfflineMode(true);
+    }
+  }, [fetchProfile, isLive]);
+
+  useEffect(() => {
+    if (apiProfile) {
+      setOfflineMode(false);
+      setProfile(apiProfile);
       setForm({
-        fullName: profile.fullName ?? '',
-        phone:    profile.phone    ?? '',
-        gender:   profile.gender   ?? '',
+        fullName: apiProfile.fullName ?? '',
+        phone: apiProfile.phone ?? '',
+        gender: apiProfile.gender ?? '',
       });
       setIsDirty(false);
     }
-  }, [profile]);
+  }, [apiProfile]);
 
-  // ── Form helpers ───────────────────────────────────────────────────────────
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
     setIsDirty(true);
   };
 
   const handleReset = () => {
-    if (!profile) return;
     setForm({
       fullName: profile.fullName ?? '',
-      phone:    profile.phone    ?? '',
-      gender:   profile.gender   ?? '',
+      phone: profile.phone ?? '',
+      gender: profile.gender ?? '',
     });
     setIsDirty(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setToast({ message: '', type: 'success' });
-
-    // Build payload: only include fields the contract allows to change
-    // Per CONTRACT/api.md § 4 all three are optional — omit blanks for phone/gender
     const payload = {};
     if (form.fullName.trim()) payload.fullName = form.fullName.trim();
-    if (form.phone.trim())    payload.phone    = form.phone.trim();
-    if (form.gender)          payload.gender   = form.gender;
+    if (form.phone.trim()) payload.phone = form.phone.trim();
+    if (form.gender) payload.gender = form.gender;
+
+    if (offlineMode) {
+      setProfile((prev) => ({ ...prev, ...payload, updatedAt: new Date().toISOString() }));
+      setIsDirty(false);
+      addToast('Profile updated in local session preview.', 'success');
+      return;
+    }
 
     try {
       await updateProfile(payload);
       setIsDirty(false);
-      setToast({ message: 'Profile updated successfully!', type: 'success' });
-    } catch {
-      // saveError is already set inside the hook; toast handled below
-      setToast({ message: saveError || 'Update failed. Please try again.', type: 'error' });
+      addToast('Profile updated successfully.', 'success');
+    } catch (err) {
+      addToast(err.message || 'Could not update profile.', 'error');
     }
   };
 
-  // ── Render: loading skeleton ───────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.skeleton} style={{ height: '24px', width: '200px', marginBottom: '8px' }} />
-          <div className={styles.skeleton} style={{ height: '16px', width: '300px', marginBottom: '32px' }} />
-          <div className={styles.card}>
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className={styles.skeleton} style={{ height: '56px', marginBottom: '16px' }} />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleSavePrefs = async (e) => {
+    e.preventDefault();
+    if (offlineMode || !isLive) {
+      setPrefsDirty(false);
+      addToast('Notification preferences updated in preview mode.', 'success');
+      return;
+    }
+    setSavingPrefs(true);
+    try {
+      const payload = {
+        channel: prefs.channel,
+        emailNotifications: Boolean(prefs.emailNotifications),
+        pushNotifications: Boolean(prefs.pushNotifications),
+        gatepassUpdates: Boolean(prefs.gatepassUpdates),
+        dueAlerts: Boolean(prefs.dueAlerts),
+        emergencyAlerts: Boolean(prefs.emergencyAlerts),
+        announcements: Boolean(prefs.announcements),
+      };
+      const res = await api.put(API.NOTIFICATIONS.PREFERENCES, payload);
+      if (res?.data?.preferences) {
+        setPrefs((prev) => ({ ...prev, ...res.data.preferences }));
+      }
+      setPrefsDirty(false);
+      addToast('Notification preferences saved.', 'success');
+    } catch (err) {
+      addToast(err.message || 'Failed to save notification preferences.', 'error');
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
-  // ── Render: fetch error ────────────────────────────────────────────────────
-  if (error) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.errorState}>
-            <p className={styles.errorIcon}>⚠️</p>
-            <h2>Could not load profile</h2>
-            <p className={styles.errorText}>{error}</p>
-            <button className={styles.btnPrimary} onClick={fetchProfile}>
-              Retry
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Render: main ──────────────────────────────────────────────────────────
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
-
-        {/* Page header */}
-        <header className={styles.pageHeader}>
-          <div>
-            <h1 className={styles.pageTitle}>Profile Settings</h1>
-            <p className={styles.pageSubtitle}>
-              Manage your account details. Some fields are locked by the system.
-            </p>
+    <RoleShell allowedRole={profile.role ?? 'student'}>
+      <PageHeader
+        kicker="Account & Identity Ledger"
+        title="Profile Settings"
+        subtitle="Manage editable personal contact information and notification delivery channels."
+        action={
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <Badge variant="primary" size="md">
+              {profile.role?.replace('_', ' ') ?? 'student'}
+            </Badge>
+            <StatusBadge status={profile.status} domain="user" size="md" />
           </div>
-          {profile && (
-            <div className={styles.badgeRow}>
-              <RoleBadge role={profile.role} />
-              <StatusBadge status={profile.status} />
+        }
+      />
+
+      <div className="od-workspace-pad" style={{ maxWidth: '920px' }}>
+        {/* Immutable Identity Card */}
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Lock size={16} color="var(--text-secondary)" aria-hidden="true" />
+                University Identity (Read-Only)
+              </CardTitle>
+              <CardDescription>
+                Controlled by university registrar &amp; warden ingestion.
+              </CardDescription>
             </div>
-          )}
-        </header>
+          </CardHeader>
+          <CardBody>
+            <div className="od-two-col">
+              <Input label="User ID" name="userId" value={profile.id} mono readOnly />
+              <Input label="Roll Number" name="rollNumber" value={profile.rollNumber} mono readOnly />
+              <Input label="Email Address" name="email" value={profile.email} readOnly />
+              <Input label="University ID" name="universityId" value={profile.universityId} mono readOnly />
+            </div>
+          </CardBody>
+        </Card>
 
-        {/* Toast */}
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onDismiss={() => setToast({ message: '', type: 'success' })}
-        />
-
-        {/* ── Read-only identity card ── */}
-        <section className={styles.card}>
-          <h2 className={styles.sectionTitle}>
-            <span className={styles.sectionIcon}>🔒</span>
-            Identity (read-only)
-          </h2>
-          <p className={styles.sectionDesc}>
-            These fields are managed by your university and cannot be changed here.
-          </p>
-
-          <div className={styles.fieldGrid}>
-            <FormField
-              id="userId"
-              label="User ID"
-              value={profile?.id}
-              readOnly
-            />
-            <FormField
-              id="rollNumber"
-              label="Roll Number"
-              value={profile?.rollNumber}
-              readOnly
-            />
-            <FormField
-              id="email"
-              label="Email Address"
-              value={profile?.email}
-              type="email"
-              readOnly
-            />
-            <FormField
-              id="universityId"
-              label="University ID"
-              value={profile?.universityId}
-              readOnly
-            />
-          </div>
-        </section>
-
-        {/* ── Editable profile form ── */}
-        <section className={styles.card}>
-          <h2 className={styles.sectionTitle}>
-            <span className={styles.sectionIcon}>✏️</span>
-            Personal Details
-          </h2>
-          <p className={styles.sectionDesc}>
-            Update your display name, contact number, and gender.
-          </p>
+        {/* Editable Personal Details */}
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Pencil size={16} color="var(--brand-primary)" aria-hidden="true" />
+                Personal Contact Details
+              </CardTitle>
+              <CardDescription>
+                Updates map directly to PUT /api/v1/users/profile.
+              </CardDescription>
+            </div>
+          </CardHeader>
 
           <form onSubmit={handleSubmit} noValidate>
-            <div className={styles.fieldGrid}>
-              <FormField
-                id="fullName"
-                label="Full Name"
-                value={form.fullName}
-                onChange={handleChange('fullName')}
-                hint="1 – 100 characters"
-              />
-              <FormField
-                id="phone"
-                label="Phone Number"
-                value={form.phone}
-                onChange={handleChange('phone')}
-                type="tel"
-                hint="E.164 format, e.g. +919876543210"
-              />
-            </div>
+            <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div className="od-two-col">
+                <Input
+                  label="Full Name"
+                  name="fullName"
+                  value={form.fullName}
+                  onChange={handleChange('fullName')}
+                  hint="1 - 100 characters"
+                />
+                <Input
+                  label="Phone Number"
+                  name="phone"
+                  type="tel"
+                  mono
+                  value={form.phone}
+                  onChange={handleChange('phone')}
+                  hint="E.164 format, e.g. +919876543210"
+                />
+              </div>
 
-            <GenderSelect
-              value={form.gender}
-              onChange={handleChange('gender')}
-              disabled={saving}
-            />
+              <div style={{ maxWidth: '320px' }}>
+                <Select
+                  label="Gender"
+                  name="gender"
+                  value={form.gender}
+                  onChange={handleChange('gender')}
+                  disabled={saving}
+                >
+                  <option value="">Not specified</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </Select>
+              </div>
+            </CardBody>
 
-            {/* Save error inline */}
-            {saveError && (
-              <p className={styles.fieldError} role="alert">
-                {saveError}
-              </p>
-            )}
-
-            {/* Action buttons */}
-            <div className={styles.formActions}>
-              <button
-                type="button"
-                className={styles.btnSecondary}
-                onClick={handleReset}
-                disabled={!isDirty || saving}
-              >
+            <CardFooter style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
+              <Button variant="secondary" size="sm" onClick={handleReset} disabled={!isDirty || saving}>
                 Discard Changes
-              </button>
-              <button
-                type="submit"
-                className={styles.btnPrimary}
-                disabled={!isDirty || saving}
-              >
-                {saving ? (
-                  <>
-                    <span className={styles.spinner} aria-hidden="true" />
-                    Saving…
-                  </>
-                ) : (
-                  'Save Changes'
-                )}
-              </button>
-            </div>
+              </Button>
+              <Button type="submit" variant="primary" size="sm" loading={saving} disabled={!isDirty || saving}>
+                Save Changes
+              </Button>
+            </CardFooter>
           </form>
-        </section>
+        </Card>
 
-        {/* ── Hostel assignment (read-only context) ── */}
-        {profile && (
-          <section className={styles.card}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionIcon}>🏠</span>
-              Hostel Assignment
-            </h2>
-            <p className={styles.sectionDesc}>
-              Assigned by the warden after physical verification.
-            </p>
-            <div className={styles.fieldGrid}>
-              <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Hostel</span>
-                <span className={styles.infoValue}>
-                  {profile.hostelId ?? <em className={styles.unassigned}>Not assigned</em>}
-                </span>
+        {/* Notification Preferences */}
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Bell size={16} color="var(--brand-primary)" aria-hidden="true" />
+                Notification Preferences
+              </CardTitle>
+              <CardDescription>
+                Configure delivery channel and domain alert subscriptions via /api/v1/notifications/preferences.
+              </CardDescription>
+            </div>
+          </CardHeader>
+
+          <form onSubmit={handleSavePrefs}>
+            <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+              <div style={{ maxWidth: '320px' }}>
+                <Select
+                  label="Delivery Channel"
+                  name="channel"
+                  value={prefs.channel ?? 'both'}
+                  onChange={(e) => {
+                    setPrefs((p) => ({ ...p, channel: e.target.value }));
+                    setPrefsDirty(true);
+                  }}
+                >
+                  <option value="both">Both (Push + Email)</option>
+                  <option value="push">Push / In-App Only</option>
+                  <option value="email">Email Only</option>
+                </Select>
               </div>
-              <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Room</span>
-                <span className={styles.infoValue}>
-                  {profile.roomId ?? <em className={styles.unassigned}>Not assigned</em>}
-                </span>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'var(--space-3)' }}>
+                {PREF_TOGGLES.map((item) => (
+                  <label
+                    key={item.key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: 'var(--space-3)',
+                      padding: 'var(--space-3)',
+                      border: '1px solid var(--border-hairline)',
+                      borderRadius: 'var(--radius-sm)',
+                      backgroundColor: 'var(--bg-subtle)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontWeight: 600, fontSize: 'var(--text-body-sm)', display: 'block' }}>
+                        {item.label}
+                      </span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                        {item.desc}
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(prefs[item.key])}
+                      onChange={(e) => {
+                        setPrefs((p) => ({ ...p, [item.key]: e.target.checked }));
+                        setPrefsDirty(true);
+                      }}
+                      style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: 'var(--brand-primary)' }}
+                    />
+                  </label>
+                ))}
               </div>
-              <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Bed</span>
-                <span className={styles.infoValue}>
-                  {profile.bedId ?? <em className={styles.unassigned}>Not assigned</em>}
-                </span>
+            </CardBody>
+
+            <CardFooter style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={savingPrefs}
+                disabled={!prefsDirty || savingPrefs}
+              >
+                Save Preferences
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+
+        {/* Hostel Assignment Context */}
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Home size={16} color="var(--brand-primary)" aria-hidden="true" />
+                Hostel Assignment
+              </CardTitle>
+              <CardDescription>Confirmed during warden check-in.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-4)' }}>
+              <div>
+                <span className="od-label-caps">Hostel Wing</span>
+                <p style={{ fontWeight: 600, marginTop: '4px' }}>{profile.hostelId ?? 'Not assigned'}</p>
+              </div>
+              <div>
+                <span className="od-label-caps">Room Code</span>
+                <p className="od-mono" style={{ fontWeight: 600, marginTop: '4px' }}>{profile.roomId ?? 'Not assigned'}</p>
+              </div>
+              <div>
+                <span className="od-label-caps">Bed Slot</span>
+                <p className="od-mono" style={{ fontWeight: 600, marginTop: '4px' }}>{profile.bedId ?? 'Not assigned'}</p>
               </div>
             </div>
-          </section>
-        )}
+          </CardBody>
+        </Card>
 
-        {/* ── Timestamps ── */}
-        {profile && (
-          <footer className={styles.timestamps}>
-            <span>
-              Account created:{' '}
-              <time dateTime={profile.createdAt}>
-                {new Date(profile.createdAt).toLocaleString()}
-              </time>
-            </span>
-            <span>
-              Last updated:{' '}
-              <time dateTime={profile.updatedAt}>
-                {new Date(profile.updatedAt).toLocaleString()}
-              </time>
-            </span>
-          </footer>
-        )}
-
+        <div className="od-mono" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-6)', fontSize: '12px', color: 'var(--text-secondary)' }}>
+          <span>Created: {profile.createdAt ? new Date(profile.createdAt).toLocaleString() : '—'}</span>
+          <span>Updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleString() : '—'}</span>
+        </div>
       </div>
-    </div>
+    </RoleShell>
   );
 }
