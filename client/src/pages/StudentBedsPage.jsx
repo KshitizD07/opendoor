@@ -462,7 +462,7 @@ export default function StudentBedsPage() {
   const isRoomChangeWindow = currentRound?.type === 'room_change';
 
   return (
-    <RoleShell allowedRole="student">
+    <RoleShell allowedRole={['student', 'warden']}>
       <PageHeader
         kicker="Concurrency-Safe Allocation"
         title="Bed & Room Grid"

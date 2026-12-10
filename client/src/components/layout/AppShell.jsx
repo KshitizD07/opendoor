@@ -27,12 +27,15 @@ const ICON_MAP = {
   settings: Settings,
 };
 
-const PUBLIC_NAV = [
+const SHOWCASE_NAV = [
   { label: 'Overview', href: '/' },
   { label: 'Bed Grid', href: '/student/beds' },
   { label: 'GatePass', href: '/student/gatepass' },
-  { label: 'Warden Ops', href: '/warden/dashboard' },
-  { label: 'Guard HUD', href: '/guard/scanner' },
+];
+
+const STAFF_NAV = [
+  { label: 'Warden Ops', href: '/warden/dashboard', roles: ['warden', 'super_admin'] },
+  { label: 'Guard HUD', href: '/guard/scanner', roles: ['guard', 'super_admin'] },
 ];
 
 /**
@@ -47,6 +50,7 @@ export default function AppShell({
   navItems,
   user,
   onLogout,
+  isDemoMode = false,
   headerActions,
   darkTopbar = false,
   darkSidebar = false,
@@ -55,9 +59,16 @@ export default function AppShell({
   const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const isLiveAuthenticated = Boolean(user && !user.isDemo);
+  const visibleStaffNav = STAFF_NAV.filter(
+    (item) => !isLiveAuthenticated || item.roles.includes(user.role)
+  );
+
   const resolvedNav =
     navItems ??
-    (variant === 'topbar' ? PUBLIC_NAV : NAV_ITEMS[role] ?? NAV_ITEMS.student);
+    (variant === 'topbar'
+      ? [...SHOWCASE_NAV, ...visibleStaffNav]
+      : NAV_ITEMS[role] ?? NAV_ITEMS.student);
 
   // Close drawer on route change and Escape key
   useEffect(() => {
@@ -123,7 +134,7 @@ export default function AppShell({
             </div>
 
             <nav aria-label="Primary navigation" className="od-topbar-links">
-              {resolvedNav.map((item) => {
+              {(navItems ?? SHOWCASE_NAV).map((item) => {
                 const active = isLinkActive(item.href);
                 return (
                   <Link
@@ -143,6 +154,49 @@ export default function AppShell({
                   </Link>
                 );
               })}
+              {!navItems && visibleStaffNav.length > 0 && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: '1px',
+                      height: '16px',
+                      backgroundColor: darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)',
+                      marginInline: 'var(--space-2)',
+                    }}
+                  />
+                  <span
+                    className="od-label-caps"
+                    style={{
+                      fontSize: '10px',
+                      color: darkTopbar ? 'var(--text-inverse-muted)' : 'var(--text-muted)',
+                      marginRight: 'var(--space-1)',
+                    }}
+                  >
+                    Staff
+                  </span>
+                  {visibleStaffNav.map((item) => {
+                    const active = isLinkActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        to={item.href}
+                        className={cn('od-topbar-link', active && 'od-topbar-link--active')}
+                        style={
+                          darkTopbar
+                            ? {
+                                color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
+                                borderBottomColor: active ? 'var(--brand-gold)' : 'transparent',
+                              }
+                            : undefined
+                        }
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </>
+              )}
             </nav>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
@@ -196,7 +250,16 @@ export default function AppShell({
                 </button>
               </div>
               <nav className="od-sidebar-nav" aria-label="Mobile primary navigation">
-                {resolvedNav.map((item) => {
+                <p
+                  className="od-label-caps"
+                  style={{
+                    padding: '4px 12px 6px',
+                    color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
+                  }}
+                >
+                  Campus Showcase
+                </p>
+                {(navItems ?? SHOWCASE_NAV).map((item) => {
                   const active = isLinkActive(item.href);
                   return (
                     <Link
@@ -217,6 +280,46 @@ export default function AppShell({
                     </Link>
                   );
                 })}
+                {!navItems && visibleStaffNav.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: 'var(--space-3)',
+                      paddingTop: 'var(--space-3)',
+                      borderTop: `1px solid ${darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)'}`,
+                    }}
+                  >
+                    <p
+                      className="od-label-caps"
+                      style={{
+                        padding: '4px 12px 6px',
+                        color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
+                      }}
+                    >
+                      Staff Terminals
+                    </p>
+                    {visibleStaffNav.map((item) => {
+                      const active = isLinkActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          className={cn('od-nav-link', active && 'od-nav-link--active')}
+                          style={
+                            darkTopbar
+                              ? {
+                                  color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
+                                  backgroundColor: active ? 'rgba(200, 164, 93, 0.14)' : undefined,
+                                  borderLeftColor: active ? 'var(--brand-gold)' : undefined,
+                                }
+                              : undefined
+                          }
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
                 <div
                   style={{
                     marginTop: 'var(--space-4)',
@@ -269,9 +372,16 @@ export default function AppShell({
     <>
       <div className="od-sidebar-brand">
         <Logo size="sm" theme={darkSidebar ? 'dark' : 'light'} href="/" />
-        <Badge variant={darkSidebar ? 'gold' : 'primary'} size="sm">
-          {role.replace('_', ' ')}
-        </Badge>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          {isDemoMode && (
+            <Badge variant="warning" size="sm">
+              Demo
+            </Badge>
+          )}
+          <Badge variant={darkSidebar ? 'gold' : 'primary'} size="sm">
+            {role.replace('_', ' ')}
+          </Badge>
+        </div>
       </div>
 
       <nav className="od-sidebar-nav" aria-label={`${roleLabel} navigation`}>
@@ -293,29 +403,31 @@ export default function AppShell({
           );
         })}
 
-        <div
-          style={{
-            marginTop: 'auto',
-            paddingTop: 'var(--space-4)',
-            borderTop: '1px solid var(--border-hairline)',
-          }}
-        >
-          <p className="od-label-caps" style={{ padding: '4px 12px 6px' }}>
-            Switch Workspace
-          </p>
-          <Link to="/student/dashboard" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
-            <ArrowRightLeft size={14} aria-hidden="true" />
-            <span>Student Portal</span>
-          </Link>
-          <Link to="/warden/dashboard" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
-            <ShieldCheck size={14} aria-hidden="true" />
-            <span>Warden Ops</span>
-          </Link>
-          <Link to="/guard/scanner" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
-            <ScanLine size={14} aria-hidden="true" />
-            <span>Guard Scanner</span>
-          </Link>
-        </div>
+        {isDemoMode && (
+          <div
+            style={{
+              marginTop: 'auto',
+              paddingTop: 'var(--space-4)',
+              borderTop: '1px solid var(--border-hairline)',
+            }}
+          >
+            <p className="od-label-caps" style={{ padding: '4px 12px 6px' }}>
+              Demo Workspaces
+            </p>
+            <Link to="/student/dashboard" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
+              <ArrowRightLeft size={14} aria-hidden="true" />
+              <span>Student Portal</span>
+            </Link>
+            <Link to="/warden/dashboard" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
+              <ShieldCheck size={14} aria-hidden="true" />
+              <span>Warden Ops</span>
+            </Link>
+            <Link to="/guard/scanner" className="od-nav-link" style={{ fontSize: 'var(--text-body-sm)' }}>
+              <ScanLine size={14} aria-hidden="true" />
+              <span>Guard Scanner</span>
+            </Link>
+          </div>
+        )}
       </nav>
 
       <div className="od-sidebar-footer">
