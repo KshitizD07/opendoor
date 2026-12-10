@@ -8,6 +8,7 @@ import Logo from '@/components/ui/Logo';
 import Input, { Select } from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import AlertBanner from '@/components/ui/AlertBanner';
 import { Card, CardBody } from '@/components/ui/Card';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -25,6 +26,7 @@ export default function RegisterPage() {
     gender: '',
   });
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
@@ -32,6 +34,7 @@ export default function RegisterPage() {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
+    if (formError) setFormError('');
   };
 
   const validate = () => {
@@ -58,6 +61,7 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
+    setFormError('');
     const payload = {
       universityId: form.universityId.trim(),
       rollNumber: form.rollNumber.trim(),
@@ -83,7 +87,9 @@ export default function RegisterPage() {
         setSubmittedRecord({ ...payload, status: 'pending_verification', offlineDemo: true });
         addToast('Recorded in offline preview mode (Pending Verification).', 'info');
       } else {
-        addToast(err.message || 'Registration failed.', 'error');
+        const msg = err.message || 'Registration failed.';
+        setFormError(msg);
+        addToast(msg, 'error');
       }
     } finally {
       setLoading(false);
@@ -191,6 +197,12 @@ export default function RegisterPage() {
                   Your account begins as <span className="od-mono">pending_verification</span> until approved by your hostel office.
                 </p>
               </div>
+
+              {formError && (
+                <div style={{ marginBottom: 'var(--space-4)' }}>
+                  <AlertBanner variant="danger">{formError}</AlertBanner>
+                </div>
+              )}
 
               <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                 <div className="od-two-col">

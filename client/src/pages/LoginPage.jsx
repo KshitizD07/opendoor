@@ -9,6 +9,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Divider from '@/components/ui/Divider';
 import Badge from '@/components/ui/Badge';
+import AlertBanner from '@/components/ui/AlertBanner';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [errorTone, setErrorTone] = useState('danger');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -58,6 +60,7 @@ export default function LoginPage() {
       const msg = offline
         ? 'Backend API is offline right now. Use a Demo Workspace button below to inspect any portal.'
         : err.message || 'Invalid credentials.';
+      setErrorTone(offline ? 'warning' : 'danger');
       setFormError(msg);
       addToast(msg, offline ? 'warning' : 'error');
     } finally {
@@ -120,20 +123,10 @@ export default function LoginPage() {
           </div>
 
           {formError && (
-            <div
-              role="alert"
-              style={{
-                padding: '12px 14px',
-                marginBottom: 'var(--space-4)',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'var(--state-warning-bg)',
-                color: 'var(--state-warning-fg)',
-                border: '1px solid rgba(180, 83, 9, 0.25)',
-                fontSize: 'var(--text-body-sm)',
-                fontWeight: 500,
-              }}
-            >
-              {formError}
+            <div style={{ marginBottom: 'var(--space-4)' }}>
+              <AlertBanner variant={errorTone}>
+                {formError}
+              </AlertBanner>
             </div>
           )}
 

@@ -1241,3 +1241,66 @@
 .od-qr-box--sm { width: 120px; height: 120px; }
 .od-qr-box--md { width: 168px; height: 168px; }
 .od-qr-box--lg { width: 216px; height: 216px; }
+
+/* ── Inline Alert Banner ──────────────────────────────────────────────────── */
+.od-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+
+.od-alert-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.od-alert-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.od-alert-title {
+  font-weight: 600;
+  font-size: var(--text-body-sm);
+  margin: 0;
+}
+
+.od-alert-text {
+  font-weight: 500;
+}
+
+.od-alert-action {
+  margin-top: var(--space-2);
+}
+
+.od-alert--danger {
+  background-color: var(--state-danger-bg);
+  color: var(--state-danger-fg);
+  border-color: rgba(180, 35, 24, 0.25);
+}
+
+.od-alert--warning {
+  background-color: var(--state-warning-bg);
+  color: var(--state-warning-fg);
+  border-color: rgba(154, 91, 6, 0.25);
+}
+
+.od-alert--info {
+  background-color: var(--state-info-bg);
+  color: var(--state-info-fg);
+  border-color: rgba(14, 90, 138, 0.25);
+}
+
+.od-alert--success {
+  background-color: var(--state-success-bg);
+  color: var(--state-success-fg);
+  border-color: rgba(15, 92, 54, 0.25);
+}

@@ -7,6 +7,7 @@ import { ROLE_REDIRECTS } from '@/lib/constants';
 import Logo from '@/components/ui/Logo';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import AlertBanner from '@/components/ui/AlertBanner';
 
 export default function MfaVerifyPage() {
   const navigate = useNavigate();
@@ -91,19 +92,8 @@ export default function MfaVerifyPage() {
           </div>
 
           {error && (
-            <div
-              role="alert"
-              style={{
-                padding: '12px 14px',
-                marginBottom: 'var(--space-4)',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'var(--state-danger-bg)',
-                color: 'var(--state-danger-fg)',
-                fontSize: 'var(--text-body-sm)',
-                fontWeight: 500,
-              }}
-            >
-              {error}
+            <div style={{ marginBottom: 'var(--space-4)' }}>
+              <AlertBanner variant="danger">{error}</AlertBanner>
             </div>
           )}
 
