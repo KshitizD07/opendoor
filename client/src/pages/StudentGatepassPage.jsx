@@ -6,6 +6,8 @@ import { Card, CardBody, CardHeader, CardTitle, CardDescription } from '@/compon
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
+import AlertBanner from '@/components/ui/AlertBanner';
+import Spinner from '@/components/ui/Spinner';
 import StatusBadge from '@/components/shared/StatusBadge';
 import QRDisplay from '@/components/shared/QRDisplay';
 import CountdownTimer from '@/components/shared/CountdownTimer';
@@ -26,12 +28,18 @@ function toLocalDateTimeInput(offsetMinutes = 0) {
 }
 
 export default function StudentGatepassPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const isLive = Boolean(user && !user.isDemo);
+  const awaitingLiveRestore =
+    authLoading && typeof window !== 'undefined' && localStorage.getItem('od_session_hint') === '1';
 
-  const [passes, setPasses] = useState(INITIAL_GATEPASSES);
-  const [selectedPassId, setSelectedPassId] = useState(INITIAL_GATEPASSES[0].id);
+  const [passes, setPasses] = useState(() => (isLive || awaitingLiveRestore ? [] : INITIAL_GATEPASSES));
+  const [selectedPassId, setSelectedPassId] = useState(() =>
+    isLive || awaitingLiveRestore ? null : INITIAL_GATEPASSES[0]?.id ?? null
+  );
+  const [loadingPasses, setLoadingPasses] = useState(isLive || awaitingLiveRestore);
+  const [loadError, setLoadError] = useState('');
   const [qrData, setQrData] = useState(null);
   const [rulesInfo, setRulesInfo] = useState({ rules: [], holidays: [] });
 
@@ -50,12 +58,29 @@ export default function StudentGatepassPage() {
   const [errors, setErrors] = useState({});
 
   const loadPasses = useCallback(async () => {
-    if (!isLive) return;
+    if (!isLive) {
+      if (!authLoading) {
+        setPasses(INITIAL_GATEPASSES);
+        setSelectedPassId((prev) =>
+          INITIAL_GATEPASSES.some((p) => p.id === prev) ? prev : INITIAL_GATEPASSES[0]?.id ?? null
+        );
+        setLoadingPasses(false);
+        setLoadError('');
+      }
+      return;
+    }
+
+    setLoadingPasses(true);
+    setLoadError('');
     try {
       const [mineRes, rulesRes] = await Promise.all([
         api.get(API.GATEPASSES.MINE).catch(() => null),
         api.get(API.GATEPASSES.RULES).catch(() => null),
       ]);
+
+      if (!mineRes) {
+        setLoadError('Unable to fetch your live GatePasses. Please retry once connected.');
+      }
 
       const rawList = mineRes?.data?.gatepasses;
       if (Array.isArray(rawList)) {
@@ -89,13 +114,19 @@ export default function StudentGatepassPage() {
         });
       }
     } catch {
-      // Retain graceful fallback if offline
+      setLoadError('Unable to fetch your live GatePasses.');
+    } finally {
+      setLoadingPasses(false);
     }
-  }, [isLive, user]);
+  }, [isLive, authLoading, user]);
 
   useEffect(() => {
+    if (isLive) {
+      setPasses([]);
+      setSelectedPassId(null);
+    }
     loadPasses();
-  }, [loadPasses]);
+  }, [isLive, loadPasses]);
 
   useSocket(SOCKET_EVENTS.GATEPASS_DECIDED, loadPasses);
   useSocket(SOCKET_EVENTS.EXTENSION_DECIDED, loadPasses);
@@ -280,6 +311,19 @@ export default function StudentGatepassPage() {
       />
 
       <div className="od-workspace-pad">
+        {loadError && (
+          <AlertBanner
+            variant="warning"
+            action={
+              <Button size="xs" variant="secondary" onClick={loadPasses} loading={loadingPasses}>
+                Retry
+              </Button>
+            }
+          >
+            {loadError}
+          </AlertBanner>
+        )}
+
         {/* Pass-Free Window & Holiday Rules Banner */}
         {rulesInfo.rules.length > 0 && (
           <Card>
@@ -312,7 +356,13 @@ export default function StudentGatepassPage() {
             <CardHeader>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <CardTitle className="od-mono">{activePass ? activePass.id : 'No Pass Selected'}</CardTitle>
+                  <CardTitle className="od-mono">
+                    {loadingPasses && !activePass
+                      ? 'Loading Passes…'
+                      : activePass
+                        ? activePass.id
+                        : 'No Pass Selected'}
+                  </CardTitle>
                   {activePass && <StatusBadge status={activePass.status} size="md" />}
                 </div>
                 {activePass && (

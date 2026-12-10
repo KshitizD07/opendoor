@@ -17,6 +17,8 @@ import { Card, CardBody, CardHeader, CardTitle, CardDescription } from '@/compon
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import Input from '@/components/ui/Input';
+import AlertBanner from '@/components/ui/AlertBanner';
+import Spinner from '@/components/ui/Spinner';
 import StatusBadge from '@/components/shared/StatusBadge';
 import QRDisplay from '@/components/shared/QRDisplay';
 import CountdownTimer from '@/components/shared/CountdownTimer';
@@ -60,23 +62,38 @@ const DEMO_AUDIT_LOGS = [
 ];
 
 export default function StudentDashboardPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const isLive = Boolean(user && !user.isDemo);
+  const awaitingLiveRestore =
+    authLoading && typeof window !== 'undefined' && localStorage.getItem('od_session_hint') === '1';
 
   const [currentBooking, setCurrentBooking] = useState(null);
   const [bookingHistory, setBookingHistory] = useState([]);
   const [payments, setPayments] = useState([]);
   const [notifications, setNotifications] = useState([]);
-  const [dues, setDues] = useState(STUDENT_DUES);
-  const [passes, setPasses] = useState(INITIAL_GATEPASSES);
+  const [dues, setDues] = useState(() => (isLive || awaitingLiveRestore ? [] : STUDENT_DUES));
+  const [passes, setPasses] = useState(() => (isLive || awaitingLiveRestore ? [] : INITIAL_GATEPASSES));
+  const [loadingData, setLoadingData] = useState(isLive || awaitingLiveRestore);
+  const [loadError, setLoadError] = useState('');
 
   const [disputeTargetId, setDisputeTargetId] = useState(null);
   const [disputeReason, setDisputeReason] = useState('');
   const [busyId, setBusyId] = useState(null);
 
   const loadLiveStudentData = useCallback(async () => {
-    if (!isLive) return;
+    if (!isLive) {
+      if (!authLoading) {
+        setDues(STUDENT_DUES);
+        setPasses(INITIAL_GATEPASSES);
+        setLoadingData(false);
+        setLoadError('');
+      }
+      return;
+    }
+
+    setLoadingData(true);
+    setLoadError('');
     try {
       const [bookingsRes, gpRes, duesRes, paymentsRes, notifRes] = await Promise.all([
         api.get(API.BOOKINGS.MINE).catch(() => null),
@@ -85,6 +102,10 @@ export default function StudentDashboardPage() {
         api.get(API.PAYMENTS.MINE).catch(() => null),
         api.get(API.NOTIFICATIONS.BASE).catch(() => null),
       ]);
+
+      if (!bookingsRes && !gpRes && !duesRes) {
+        setLoadError('Unable to sync live student records from the server. Check your connection and retry.');
+      }
 
       if (bookingsRes?.data) {
         setCurrentBooking(bookingsRes.data.currentBooking ?? null);
@@ -132,13 +153,19 @@ export default function StudentDashboardPage() {
         setNotifications(notifList);
       }
     } catch {
-      // Graceful fallback
+      setLoadError('Unable to sync live student records from the server.');
+    } finally {
+      setLoadingData(false);
     }
-  }, [isLive]);
+  }, [isLive, authLoading]);
 
   useEffect(() => {
+    if (isLive) {
+      setDues([]);
+      setPasses([]);
+    }
     loadLiveStudentData();
-  }, [loadLiveStudentData]);
+  }, [isLive, loadLiveStudentData]);
 
   useSocket(SOCKET_EVENTS.PAYMENT_STATUS, loadLiveStudentData);
   useSocket(SOCKET_EVENTS.GATEPASS_DECIDED, loadLiveStudentData);
@@ -309,6 +336,19 @@ export default function StudentDashboardPage() {
       />
 
       <div className="od-workspace-pad">
+        {loadError && (
+          <AlertBanner
+            variant="warning"
+            action={
+              <Button size="xs" variant="secondary" onClick={loadLiveStudentData} loading={loadingData}>
+                Retry Sync
+              </Button>
+            }
+          >
+            {loadError}
+          </AlertBanner>
+        )}
+
         {/* ── 1. Room & Campus Presence Strip ─────────────────────────────── */}
         <Card>
           <CardBody>
@@ -395,7 +435,9 @@ export default function StudentDashboardPage() {
             <CardHeader>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <CardTitle>{activePass ? 'Latest GatePass' : 'No GatePasses Yet'}</CardTitle>
+                  <CardTitle>
+                    {loadingData && !activePass ? 'Loading GatePass…' : activePass ? 'Latest GatePass' : 'No GatePasses Yet'}
+                  </CardTitle>
                   {activePass && <StatusBadge status={activePass.status} />}
                 </div>
                 {activePass && (
@@ -410,7 +452,12 @@ export default function StudentDashboardPage() {
             </CardHeader>
 
             <CardBody>
-              {activePass ? (
+              {loadingData && !activePass ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
+                  <Spinner size="sm" />
+                  <span>Syncing active GatePasses…</span>
+                </div>
+              ) : activePass ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-5)', alignItems: 'flex-start' }}>
                   <QRDisplay value={activePass.qrJti || activePass.id} label={activePass.qrJti} size="sm" />
 
@@ -485,7 +532,12 @@ export default function StudentDashboardPage() {
             </CardHeader>
 
             <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-              {dues.length === 0 ? (
+              {loadingData && dues.length === 0 ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
+                  <Spinner size="sm" />
+                  <span>Loading semester dues ledger…</span>
+                </div>
+              ) : dues.length === 0 ? (
                 <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
                   No dues or fines recorded on your account.
                 </p>
