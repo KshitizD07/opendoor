@@ -11,6 +11,14 @@ import errorHandler from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import notificationsRoutes from './modules/notifications/notifications.routes.js';
+import { hostelsRouter, bedsRouter } from './modules/hostels/hostels.routes.js';
+import { bookingRoundsRouter, bookingsRouter, wardenBookingsRouter } from './modules/bookings/bookings.routes.js';
+import { gatepassRouter, gatepassRulesRouter, wardenAlertPrefsRouter } from './modules/gatepass/gatepass.routes.js';
+import { guardRouter } from './modules/scans/scans.routes.js';
+import { paymentsRouter, webhooksRouter } from './modules/payments/payments.routes.js';
+import { duesRouter } from './modules/dues/dues.routes.js';
+import { conversationsRouter } from './modules/messaging/messaging.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 
 const app = express();
 
@@ -29,6 +37,14 @@ app.use(
 if (env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// Raw body capture for Razorpay webhooks before JSON parsing
+app.use('/api/v1/webhooks', express.raw({ type: 'application/json', limit: '2mb' }), (req, res, next) => {
+  if (Buffer.isBuffer(req.body)) {
+    req.rawBody = req.body;
+  }
+  next();
+}, webhooksRouter);
 
 // Body parsers
 app.use(express.json({ limit: '10mb' }));
@@ -60,6 +76,19 @@ apiRouter.get('/ping', (req, res) => {
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/users', usersRoutes);
 apiRouter.use('/notifications', notificationsRoutes);
+apiRouter.use('/hostels', hostelsRouter);
+apiRouter.use('/beds', bedsRouter);
+apiRouter.use('/booking-rounds', bookingRoundsRouter);
+apiRouter.use('/bookings', bookingsRouter);
+apiRouter.use('/warden', wardenBookingsRouter);
+apiRouter.use('/warden', wardenAlertPrefsRouter);
+apiRouter.use('/gatepasses', gatepassRouter);
+apiRouter.use('/gatepass-rules', gatepassRulesRouter);
+apiRouter.use('/guard', guardRouter);
+apiRouter.use('/payments', paymentsRouter);
+apiRouter.use('/dues', duesRouter);
+apiRouter.use('/conversations', conversationsRouter);
+apiRouter.use('/admin', adminRouter);
 
 // Mount /api/v1 prefix
 app.use('/api/v1', apiRouter);
