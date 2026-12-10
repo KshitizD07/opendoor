@@ -58,3 +58,27 @@ export const getRefreshTokenExpiry = (days = env.JWT_REFRESH_EXPIRES_IN_DAYS) =>
   expiry.setDate(expiry.getDate() + days);
   return expiry;
 };
+
+/**
+ * Generate a short-lived MFA challenge token (5m) for super_admin TOTP verification
+ * @param {string} userId
+ * @returns {string}
+ */
+export const generateMfaToken = (userId) => {
+  return jwt.sign({ sub: userId, purpose: 'mfa_challenge' }, env.JWT_ACCESS_SECRET, {
+    expiresIn: '5m',
+  });
+};
+
+/**
+ * Verify a short-lived MFA challenge token
+ * @param {string} token
+ * @returns {Object}
+ */
+export const verifyMfaToken = (token) => {
+  const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+  if (decoded.purpose !== 'mfa_challenge') {
+    throw new Error('Invalid MFA challenge token');
+  }
+  return decoded;
+};

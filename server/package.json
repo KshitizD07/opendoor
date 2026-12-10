@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
     "hostel-management",
@@ -28,6 +30,7 @@
     "morgan": "^1.10.0",
     "node-cron": "^3.0.3",
     "otplib": "^12.0.1",
+    "pg": "^8.23.1",
     "socket.io": "^4.8.1",
     "zod": "^3.24.2"
   },

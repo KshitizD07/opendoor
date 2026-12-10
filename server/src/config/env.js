@@ -21,7 +21,11 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN_DAYS: z.coerce.number().default(7),
 
   DATABASE_URL: z.string().optional(),
+  DB_MODE: z.enum(['auto', 'postgres', 'memory']).default('auto'),
   REDIS_URL: z.string().optional(),
+  SEED_ON_BOOT: z.coerce.boolean().default(true),
+  SEED_DEFAULT_PASSWORD: z.string().optional(),
+  SEED_ADMIN_TOTP_SECRET: z.string().optional(),
 
   RAZORPAY_KEY_ID: z.string().default('rzp_test_placeholder'),
   RAZORPAY_KEY_SECRET: z.string().default('rzp_secret_placeholder'),
