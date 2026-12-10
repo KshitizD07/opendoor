@@ -8,10 +8,9 @@ import {
   Building2,
 } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
-import { Card, CardBody, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
+import { Card, CardBody } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Logo from '@/components/ui/Logo';
-import QRDisplay from '@/components/shared/QRDisplay';
 import HostelWingExplorer from '@/components/three/HostelWingExplorer';
 import { api } from '@/lib/api';
 import { API } from '@/lib/constants';
@@ -48,43 +47,43 @@ const WORKFLOW_STEPS = [
   },
 ];
 
-const ROLE_PORTALS = [
+const ROLE_PORTAL_DEFS = [
   {
+    id: 'student',
     code: 'PORTAL 01 · STUDENT',
     title: 'Student Residential Dashboard',
     description:
-      'Inspect room allocation B-204-A, track active GatePass countdowns, and review itemized semester fee receipts.',
-    metric: '1 Active Pass · ₹0 Balance',
+      'Inspect room allocation, track active GatePass countdowns, and review itemized semester fee receipts.',
     href: '/student/dashboard',
     cta: 'Open Student Dashboard',
     icon: Building2,
   },
   {
+    id: 'beds',
     code: 'PORTAL 02 · ALLOCATION',
     title: 'Interactive Bed & Room Grid',
     description:
-      'Filter across Nilgiri, Vindhya, and Aravalli wings by floor. Inspect bed status cells and trigger live 10-minute holds.',
-    metric: '14 Available Cells · 2 Live Holds',
+      'Filter across campus wings by floor. Inspect bed status cells and trigger live 10-minute soft locks.',
     href: '/student/beds',
     cta: 'Open Bed & Room Grid',
     icon: BedDouble,
   },
   {
+    id: 'warden',
     code: 'PORTAL 03 · WARDEN',
     title: 'Warden Operations Desk',
     description:
       'Review pending GatePass requests with curfew edits, resolve overdue late-return alerts, and confirm physical check-ins.',
-    metric: '3 Pending Passes · 2 Late Alerts',
     href: '/warden/dashboard',
     cta: 'Open Warden Operations',
     icon: ShieldCheck,
   },
   {
+    id: 'guard',
     code: 'PORTAL 04 · SECURITY',
     title: 'Guard Gate Scanner HUD',
     description:
       'High-contrast obsidian terminal built for night gates: instant ALLOW / DENY verdicts, anti-replay checks, and roll lookup.',
-    metric: 'Offline Sync Ready · <120ms Scan',
     href: '/guard/scanner',
     cta: 'Open Guard Scanner',
     icon: ScanLine,
@@ -166,6 +165,24 @@ export default function LandingPage() {
     ? Math.round((activeWing.occupied / activeWing.capacity) * 100)
     : 0;
 
+  const totalAvailable = wings.reduce(
+    (sum, w) => sum + Number(w.available ?? Math.max(0, (w.capacity ?? 0) - (w.occupied ?? 0))),
+    0
+  );
+  const totalOccupied = wings.reduce((sum, w) => sum + Number(w.occupied ?? 0), 0);
+  const isLiveTelemetry = telemetrySource === 'live';
+
+  const portalMetrics = {
+    student: isLiveTelemetry ? 'Live Portal · Auth Required' : 'Showcase · Sample Student Ledger',
+    beds: isLiveTelemetry
+      ? `${totalAvailable} Open Beds · ${wings.length} Wings Live`
+      : 'Showcase · Sample Wing Grid',
+    warden: isLiveTelemetry
+      ? `${totalOccupied} Active Occupants · ${wings.length} Wings`
+      : 'Showcase · Sample Pass Queue',
+    guard: isLiveTelemetry ? 'API Online · Anti-Replay Active' : 'Showcase · Offline Batch Demo',
+  };
+
   const handleSelectWing = (wingId) => {
     setSelectedWingId(wingId);
     const targetWing = wings.find((w) => w.id === wingId);
@@ -193,8 +210,10 @@ export default function LandingPage() {
       <section className="od-landing-hero od-landing-hero--stage">
         <div className="od-container">
           <div className="od-edition-bar">
-            <Badge variant="gold" dot size="md">
-              Autumn Semester 2026 · Booking Round Active
+            <Badge variant={isLiveTelemetry ? 'success' : 'gold'} dot size="md">
+              {isLiveTelemetry
+                ? `Live Campus Telemetry · ${wings.length} Wings Connected`
+                : 'Showcase Preview · Offline Sample Data'}
             </Badge>
             <span className="od-label-caps" style={{ color: 'var(--text-inverse-muted)' }}>
               Architectural Luxury &amp; Civic Precision · Campus Edition
@@ -265,80 +284,33 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Interactive 3D Campus & Digital GatePass Stage */}
-            <div id="wing-preview-slot" style={{ minWidth: 0 }}>
-              <Card tone="stage">
-                <CardHeader>
-                  <div>
-                    <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
-                      Interactive 3D Campus &amp; GatePass {telemetrySource === 'live' ? '· Live Telemetry' : ''}
-                    </p>
-                    <CardTitle>{activeWing.name}</CardTitle>
-                    <CardDescription>
-                      Warden: {activeWing.warden} · Curfew <span className="od-mono">{activeWing.curfew}</span>
-                    </CardDescription>
-                  </div>
-                  <Badge variant="success" dot>
-                    {occupancyPct}% Full ({activeWing.occupied}/{activeWing.capacity})
-                  </Badge>
-                </CardHeader>
+            {/* Right Unboxed Interactive 3D Campus & Digital GatePass Stage */}
+            <div id="wing-preview-slot" className="od-stage-shell">
+              <div className="od-stage-header">
+                <div style={{ minWidth: 0 }}>
+                  <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
+                    {isLiveTelemetry ? 'Live Campus Wing & GatePass Stage' : 'Showcase Wing & GatePass Stage'}
+                  </p>
+                  <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
+                    {activeWing.name}
+                  </h2>
+                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
+                    Warden: {activeWing.warden} · Curfew <span className="od-mono">{activeWing.curfew}</span>
+                  </p>
+                </div>
+                <Badge variant={isLiveTelemetry ? 'success' : 'gold'} dot>
+                  {occupancyPct}% Full ({activeWing.occupied}/{activeWing.capacity})
+                </Badge>
+              </div>
 
-                <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                  {/* Wing Selector Tabs */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} role="tablist" aria-label="Select hostel wing">
-                    {wings.map((wing) => {
-                      const active = wing.id === activeWing.id;
-                      return (
-                        <button
-                          key={wing.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => handleSelectWing(wing.id)}
-                          className={`od-btn od-btn--xs ${active ? 'od-btn--gold' : 'od-btn--secondary'}`}
-                        >
-                          <span className="od-mono">{wing.code}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* WebGL-default 3D Wing + GatePass Showcase (2D fallback for reduced motion / WebGL error) */}
-                  <HostelWingExplorer
-                    wing={activeWing}
-                    selectedRoom={selectedRoomId}
-                    onSelectRoom={(room) => setSelectedRoomId(room.id)}
-                    darkStage
-                  />
-
-                  {/* Specimen Digital GatePass Inset */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 'var(--space-4)',
-                      padding: 'var(--space-3)',
-                      backgroundColor: 'var(--bg-stage)',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--border-dark-hairline)',
-                    }}
-                  >
-                    <div style={{ minWidth: 0 }}>
-                      <p className="od-label-caps" style={{ color: 'var(--brand-gold)' }}>
-                        Specimen Digital GatePass
-                      </p>
-                      <p className="od-mono" style={{ fontSize: 'var(--text-body-md)', fontWeight: 600, marginTop: '2px', color: 'var(--text-inverse)' }}>
-                        GP-2026-8812 · {activeWing.code} · {selectedRoomId}
-                      </p>
-                      <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
-                        Return curfew <span className="od-mono">{activeWing.curfew}</span> · Signed JWT
-                      </p>
-                    </div>
-                    <QRDisplay value="jti_9a2f7c01e4" size="sm" />
-                  </div>
-                </CardBody>
-              </Card>
+              <HostelWingExplorer
+                wings={wings}
+                wing={activeWing}
+                onSelectWing={handleSelectWing}
+                selectedRoom={selectedRoomId}
+                onSelectRoom={(room) => setSelectedRoomId(room.id)}
+                darkStage
+              />
             </div>
           </div>
         </div>
@@ -406,7 +378,7 @@ export default function LandingPage() {
             </div>
 
             <div className="od-role-matrix">
-              {ROLE_PORTALS.map((portal) => {
+              {ROLE_PORTAL_DEFS.map((portal) => {
                 const Icon = portal.icon;
                 return (
                   <Card key={portal.href} interactive>
@@ -451,7 +423,7 @@ export default function LandingPage() {
                         }}
                       >
                         <span className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                          {portal.metric}
+                          {portalMetrics[portal.id]}
                         </span>
                         <Link to={portal.href} className="od-btn od-btn--secondary od-btn--sm">
                           {portal.cta}

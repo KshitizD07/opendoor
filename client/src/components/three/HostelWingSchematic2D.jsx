@@ -23,6 +23,7 @@ export default function HostelWingSchematic2D({
   onSelectFloor,
   onSelectRoom,
   darkStage = true,
+  showFloorControls = false,
 }) {
   const rooms = resolveWingRooms(wing);
   const floorList = [...(wing?.floors?.length ? wing.floors : [1, 2, 3])].sort((a, b) => b - a);
@@ -32,7 +33,7 @@ export default function HostelWingSchematic2D({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {onSelectFloor && (
+      {showFloorControls && onSelectFloor && (
         <div
           style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}
           role="group"

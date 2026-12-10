@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Compass, Eye, QrCode, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { resolveWingRooms } from '@/lib/demoData';
 
 const ROOM_STATE_PALETTE = {
@@ -11,13 +10,6 @@ const ROOM_STATE_PALETTE = {
   yours: { fill: '#876627', emissive: '#C8A45D', emissiveIntensity: 0.65, label: 'Yours' },
   blocked: { fill: '#7B2D18', emissive: '#E0643E', emissiveIntensity: 0.45, label: 'Maint' },
 };
-
-const PRESET_LABELS = [
-  { id: 'overview', label: 'Campus Wing', icon: Compass },
-  { id: 'atrium', label: 'Atrium & Bays', icon: Eye },
-  { id: 'room', label: 'Selected Room', icon: ZoomIn },
-  { id: 'gatepass', label: '3D GatePass', icon: QrCode },
-];
 
 /**
  * Generates a crisp procedural QR + Digital GatePass CanvasTexture synced to the active wing/room.
@@ -856,7 +848,9 @@ export default function HostelWing3D({
   wing,
   selectedRoom,
   activeFloor = 'all',
-  onSelectFloor,
+  focusPreset: controlledPreset,
+  onFocusPresetChange,
+  viewCommand,
   onSelectRoom,
 }) {
   const floors = wing?.floors?.length ? wing.floors : [1, 2, 3];
@@ -864,13 +858,32 @@ export default function HostelWing3D({
   const wingRooms = resolveWingRooms(wing);
   const activeRoom = wingRooms.find((r) => r.id === selectedRoom) ?? wingRooms[0];
 
-  const [focusPreset, setFocusPreset] = useState('overview');
+  const [internalPreset, setInternalPreset] = useState('overview');
+  const focusPreset = controlledPreset ?? internalPreset;
   const [orbitOffset, setOrbitOffset] = useState({ yaw: 0, pitch: 0, zoom: 0 });
   const stageRef = useRef(null);
   const pointersRef = useRef(new Map());
   const pinchDistanceRef = useRef(null);
   const dragMovedRef = useRef(false);
   const startPointerRef = useRef({ x: 0, y: 0 });
+
+  // Reset orbit offset when parent HUD changes preset or issues zoom/reset command
+  useEffect(() => {
+    setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
+  }, [focusPreset]);
+
+  useEffect(() => {
+    if (!viewCommand?.nonce) return;
+    if (viewCommand.type === 'reset') {
+      if (!controlledPreset) setInternalPreset('overview');
+      setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
+    } else if (viewCommand.type === 'zoom') {
+      setOrbitOffset((prev) => ({
+        ...prev,
+        zoom: Math.max(-2.0, Math.min(2.6, prev.zoom + (viewCommand.delta ?? 0))),
+      }));
+    }
+  }, [viewCommand, controlledPreset]);
 
   // Non-passive wheel zoom listener so scrolling zooms the 3D scene smoothly without page jump
   useEffect(() => {
@@ -889,21 +902,12 @@ export default function HostelWing3D({
   }, []);
 
   const handleSelectPreset = (presetId) => {
-    setFocusPreset(presetId);
+    if (onFocusPresetChange) {
+      onFocusPresetChange(presetId);
+    } else {
+      setInternalPreset(presetId);
+    }
     setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
-  };
-
-  const handleResetView = () => {
-    setFocusPreset('overview');
-    setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
-    onSelectFloor?.('all');
-  };
-
-  const handleZoom = (delta) => {
-    setOrbitOffset((prev) => ({
-      ...prev,
-      zoom: Math.max(-2.0, Math.min(2.6, prev.zoom + delta)),
-    }));
   };
 
   const handlePointerDown = (e) => {
@@ -963,95 +967,7 @@ export default function HostelWing3D({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      {/* Camera Focus Preset & Zoom Bar */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }} role="group" aria-label="3D camera focus presets">
-          {PRESET_LABELS.map((preset) => {
-            const Icon = preset.icon;
-            const active = focusPreset === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleSelectPreset(preset.id)}
-                className={`od-btn od-btn--xs ${active ? 'od-btn--gold' : 'od-btn--secondary'}`}
-              >
-                <Icon size={12} aria-hidden="true" />
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <button
-            type="button"
-            className="od-btn od-btn--xs od-btn--secondary"
-            aria-label="Zoom in 3D view"
-            onClick={() => handleZoom(-0.55)}
-          >
-            <ZoomIn size={12} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="od-btn od-btn--xs od-btn--secondary"
-            aria-label="Zoom out 3D view"
-            onClick={() => handleZoom(0.55)}
-          >
-            <ZoomOut size={12} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="od-btn od-btn--xs od-btn--ghost"
-            aria-label="Reset 3D camera"
-            onClick={handleResetView}
-          >
-            <RotateCcw size={12} aria-hidden="true" />
-            Reset
-          </button>
-        </div>
-      </div>
-
-      {/* Floor Isolation Filter Pills */}
-      <div
-        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}
-        role="group"
-        aria-label="Isolate floor level"
-      >
-        <span className="od-mono" style={{ fontSize: '10px', color: 'var(--text-inverse-muted)', letterSpacing: '0.06em' }}>
-          FLOOR
-        </span>
-        <button
-          type="button"
-          onClick={() => onSelectFloor?.('all')}
-          className={`od-btn od-btn--xs ${activeFloor === 'all' ? 'od-btn--gold' : 'od-btn--secondary'}`}
-        >
-          All
-        </button>
-        {floors.map((fl) => {
-          const active = Number(activeFloor) === Number(fl);
-          return (
-            <button
-              key={fl}
-              type="button"
-              onClick={() => onSelectFloor?.(fl)}
-              className={`od-btn od-btn--xs ${active ? 'od-btn--gold' : 'od-btn--secondary'}`}
-            >
-              <span className="od-mono">F{fl}</span>
-            </button>
-          );
-        })}
-      </div>
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
       {/* Interactive Obsidian 3D Canvas Stage */}
       <div
         ref={stageRef}
@@ -1105,7 +1021,7 @@ export default function HostelWing3D({
             focusPreset={focusPreset}
             onSelectRoom={(room) => {
               onSelectRoom?.(room);
-              setFocusPreset('room');
+              handleSelectPreset('room');
             }}
             onFocusGatePass={() => handleSelectPreset('gatepass')}
             dragMovedRef={dragMovedRef}
