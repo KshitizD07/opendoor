@@ -19,6 +19,7 @@ import Badge from '@/components/ui/Badge';
 import Input, { Select } from '@/components/ui/Input';
 import StatusBadge from '@/components/shared/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
+import AlertBanner from '@/components/ui/AlertBanner';
 import MessagingPanel from '@/components/shared/MessagingPanel';
 import useAuth from '@/hooks/useAuth';
 import useSocket from '@/hooks/useSocket';
@@ -35,18 +36,27 @@ function toLocalDateTimeInput(isoOrDate) {
 }
 
 export default function WardenDashboardPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const isLive = Boolean(user && !user.isDemo);
+  const awaitingLiveRestore =
+    authLoading && typeof window !== 'undefined' && localStorage.getItem('od_session_hint') === '1';
 
-  const [queue, setQueue] = useState(WARDEN_PASS_QUEUE);
-  const [selectedId, setSelectedId] = useState(WARDEN_PASS_QUEUE[0].id);
+  const [queue, setQueue] = useState(() => (isLive || awaitingLiveRestore ? [] : WARDEN_PASS_QUEUE));
+  const [selectedId, setSelectedId] = useState(() =>
+    isLive || awaitingLiveRestore ? null : WARDEN_PASS_QUEUE[0]?.id ?? null
+  );
   const [overrideCurfew, setOverrideCurfew] = useState('');
   const [decisionNote, setDecisionNote] = useState('');
-  const [lateAlerts, setLateAlerts] = useState(WARDEN_LATE_ALERTS);
-  const [checkins, setCheckins] = useState(WARDEN_CHECKIN_QUEUE);
+  const [lateAlerts, setLateAlerts] = useState(() =>
+    isLive || awaitingLiveRestore ? [] : WARDEN_LATE_ALERTS
+  );
+  const [checkins, setCheckins] = useState(() =>
+    isLive || awaitingLiveRestore ? [] : WARDEN_CHECKIN_QUEUE
+  );
   const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(isLive || awaitingLiveRestore);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Fine Levy form
@@ -69,14 +79,30 @@ export default function WardenDashboardPage() {
   const [graceMinutes, setGraceMinutes] = useState('30');
 
   const loadWardenData = useCallback(async () => {
-    if (!isLive) return;
+    if (!isLive) {
+      if (!authLoading) {
+        setQueue(WARDEN_PASS_QUEUE);
+        setSelectedId((prev) => prev ?? WARDEN_PASS_QUEUE[0]?.id ?? null);
+        setLateAlerts(WARDEN_LATE_ALERTS);
+        setCheckins(WARDEN_CHECKIN_QUEUE);
+        setLoading(false);
+        setLoadError('');
+      }
+      return;
+    }
+
     setLoading(true);
+    setLoadError('');
     try {
       const [qRes, pRes, sRes] = await Promise.all([
         api.get(API.GATEPASSES.QUEUE).catch(() => null),
         api.get(API.WARDEN.BOOKINGS_PENDING).catch(() => null),
         api.get(API.WARDEN.STUDENTS).catch(() => null),
       ]);
+
+      if (!qRes && !pRes && !sRes) {
+        setLoadError('Unable to reach Warden API. Queue and check-in data may be incomplete.');
+      }
 
       const gpRows = qRes?.data?.gatepasses;
       if (Array.isArray(gpRows)) {
@@ -134,11 +160,17 @@ export default function WardenDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [isLive]);
+  }, [isLive, authLoading]);
 
   useEffect(() => {
+    if (isLive) {
+      setQueue([]);
+      setSelectedId(null);
+      setLateAlerts([]);
+      setCheckins([]);
+    }
     loadWardenData();
-  }, [loadWardenData]);
+  }, [isLive, loadWardenData]);
 
   const handleLateAlertSocket = useCallback((evt) => {
     if (!evt?.gatepassId) return;
@@ -359,6 +391,19 @@ export default function WardenDashboardPage() {
       />
 
       <div className="od-workspace-pad">
+        {loadError && (
+          <AlertBanner
+            variant="warning"
+            action={
+              <Button size="xs" variant="secondary" onClick={loadWardenData} loading={loading}>
+                Retry
+              </Button>
+            }
+          >
+            {loadError}
+          </AlertBanner>
+        )}
+
         {/* ── 1. KPI Strip ─────────────────────────────────────────────────── */}
         <div className="od-kpi-grid">
           <Card>
