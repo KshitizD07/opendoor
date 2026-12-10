@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Download,
@@ -18,6 +19,8 @@ import Button from '@/components/ui/Button';
 import Input, { Select } from '@/components/ui/Input';
 import Table, { TableRow, TableCell } from '@/components/ui/Table';
 import StatusBadge from '@/components/shared/StatusBadge';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import AlertBanner from '@/components/ui/AlertBanner';
 import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/context/ToastContext';
 import useAuth from '@/hooks/useAuth';
@@ -34,7 +37,9 @@ export default function AdminDashboardPage() {
 
   const [tab, setTab] = useState('users'); // 'users' | 'rounds' | 'inventory' | 'rules' | 'audit'
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const [pendingUsers, setPendingUsers] = useState([]);
   const [duplicates, setDuplicates] = useState([]);
@@ -98,6 +103,7 @@ export default function AdminDashboardPage() {
   const loadAdminData = useCallback(async () => {
     if (!isLive) return;
     setLoading(true);
+    setLoadError('');
     try {
       const auditParams = new URLSearchParams({ limit: '40' });
       if (auditEntityFilter.trim()) auditParams.set('entityType', auditEntityFilter.trim());
@@ -123,6 +129,10 @@ export default function AdminDashboardPage() {
         api.get(API.ADMIN.HOLIDAYS).catch(() => null),
         api.get(`${API.ADMIN.AUDIT_LOGS}?${auditParams.toString()}`).catch(() => null),
       ]);
+
+      if (!pendingRes && !roundsRes && !hostelsRes && !auditRes) {
+        setLoadError('Unable to reach Admin API endpoints. Check your Super Admin session and backend status.');
+      }
 
       setPendingUsers(pendingRes?.data?.users ?? []);
       setDuplicates(dupRes?.data?.duplicates ?? []);
@@ -215,7 +225,7 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleMergeDuplicate = async (sourceUserId, targetUserId) => {
+  const executeMergeDuplicate = async (sourceUserId, targetUserId) => {
     if (!isLive) {
       addToast('Merged duplicate profile (demo).', 'success');
       return;
@@ -236,9 +246,8 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleDeleteUser = async (e) => {
-    e.preventDefault();
-    if (!deleteUserId.trim()) return;
+  const executeDeleteUser = async (targetId) => {
+    if (!targetId) return;
     if (!isLive) {
       setDeleteUserId('');
       addToast('User marked departed (demo).', 'info');
@@ -246,7 +255,7 @@ export default function AdminDashboardPage() {
     }
     setBusy(true);
     try {
-      await api.delete(API.ADMIN.USER_DELETE(deleteUserId.trim()));
+      await api.delete(API.ADMIN.USER_DELETE(targetId));
       setDeleteUserId('');
       addToast('User marked departed & queued for retention purge.', 'success');
       await loadAdminData();
@@ -255,6 +264,26 @@ export default function AdminDashboardPage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleRequestDeleteUser = (e) => {
+    e.preventDefault();
+    const trimmed = deleteUserId.trim();
+    if (!trimmed) {
+      addToast('Enter a valid User UUID before marking departed.', 'warning');
+      return;
+    }
+    setConfirmAction({ type: 'deleteUser', userId: trimmed });
+  };
+
+  const handleConfirmedAdminAction = async () => {
+    if (!confirmAction) return;
+    if (confirmAction.type === 'deleteUser') {
+      await executeDeleteUser(confirmAction.userId);
+    } else if (confirmAction.type === 'mergeDuplicate') {
+      await executeMergeDuplicate(confirmAction.sourceUserId, confirmAction.targetUserId);
+    }
+    setConfirmAction(null);
   };
 
   const handleCreateRound = async (e) => {
@@ -507,6 +536,33 @@ export default function AdminDashboardPage() {
       />
 
       <div className="od-workspace-pad">
+        {!isLive && (
+          <AlertBanner
+            variant="info"
+            title="Offline Preview Mode — Live Super Admin Session Required"
+            action={
+              <Link to="/login" className="od-btn od-btn--secondary od-btn--xs">
+                Sign in with Super Admin + TOTP
+              </Link>
+            }
+          >
+            Roster approvals, duplicate consolidation, hostel inventory creation, and immutable audit logs require a live authenticated Super Admin session.
+          </AlertBanner>
+        )}
+
+        {loadError && (
+          <AlertBanner
+            variant="warning"
+            action={
+              <Button size="xs" variant="secondary" onClick={loadAdminData} loading={loading}>
+                Retry Sync
+              </Button>
+            }
+          >
+            {loadError}
+          </AlertBanner>
+        )}
+
         {/* Metric Strip */}
         <div className="od-kpi-grid">
           <Card>
@@ -626,7 +682,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </CardHeader>
                 <CardBody>
-                  <form onSubmit={handleDeleteUser} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                  <form onSubmit={handleRequestDeleteUser} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                     <Input
                       label="User UUID"
                       value={deleteUserId}
@@ -683,7 +739,14 @@ export default function AdminDashboardPage() {
                             size="xs"
                             variant="secondary"
                             loading={busy}
-                            onClick={() => handleMergeDuplicate(dup.duplicate.id, dup.primary.id)}
+                            onClick={() =>
+                              setConfirmAction({
+                                type: 'mergeDuplicate',
+                                sourceUserId: dup.duplicate.id,
+                                targetUserId: dup.primary.id,
+                                label: `${dup.duplicate?.fullName} (${dup.duplicate?.rollNumber}) → ${dup.primary?.fullName} (${dup.primary?.rollNumber})`,
+                              })
+                            }
                           >
                             <GitMerge size={13} aria-hidden="true" />
                             Merge into Primary
@@ -1077,6 +1140,25 @@ export default function AdminDashboardPage() {
           </Card>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={
+          confirmAction?.type === 'mergeDuplicate'
+            ? 'Consolidate duplicate student profiles?'
+            : 'Mark user departed and schedule purge?'
+        }
+        description={
+          confirmAction?.type === 'mergeDuplicate'
+            ? `This permanently merges bookings, payments, dues, and GatePasses for ${confirmAction.label} and writes an immutable audit log entry.`
+            : `User UUID ${confirmAction?.userId ?? ''} will be marked departed, active tokens revoked, and queued for the 30-day retention purge.`
+        }
+        confirmLabel={confirmAction?.type === 'mergeDuplicate' ? 'Confirm Merge' : 'Mark Departed'}
+        confirmVariant="danger"
+        loading={busy}
+        onConfirm={handleConfirmedAdminAction}
+        onCancel={() => setConfirmAction(null)}
+      />
     </RoleShell>
   );
 }
