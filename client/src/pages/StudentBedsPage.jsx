@@ -20,6 +20,8 @@ import Badge from '@/components/ui/Badge';
 import Input from '@/components/ui/Input';
 import StatusBadge from '@/components/shared/StatusBadge';
 import CountdownTimer from '@/components/shared/CountdownTimer';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import AlertBanner from '@/components/ui/AlertBanner';
 import EmptyState from '@/components/ui/EmptyState';
 import useAuth from '@/hooks/useAuth';
 import useSocket, { useGridRoomSubscription } from '@/hooks/useSocket';
@@ -49,28 +51,34 @@ function mapLiveHostel(h, idx) {
 }
 
 export default function StudentBedsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialHostelParam = searchParams.get('hostel');
   const initialRoomParam = searchParams.get('room');
 
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const isLive = Boolean(user && !user.isDemo);
+  const awaitingLiveRestore =
+    authLoading && typeof window !== 'undefined' && localStorage.getItem('od_session_hint') === '1';
 
   const [hostels, setHostels] = useState(HOSTEL_BLOCKS);
   const [hostelId, setHostelId] = useState(initialHostelParam || HOSTEL_BLOCKS[0].id);
   const [floorObjects, setFloorObjects] = useState([]);
   const [floorFilter, setFloorFilter] = useState('all');
-  const [rooms, setRooms] = useState(INITIAL_ROOMS);
-  const [selectedBedId, setSelectedBedId] = useState('b-201-b');
+  const [rooms, setRooms] = useState(() => (isLive || awaitingLiveRestore ? [] : INITIAL_ROOMS));
+  const [selectedBedId, setSelectedBedId] = useState(() =>
+    isLive || awaitingLiveRestore ? null : 'b-201-b'
+  );
 
   const [currentRound, setCurrentRound] = useState(null);
   const [myBooking, setMyBooking] = useState(null);
   const [roommatePreference, setRoommatePreference] = useState('');
   const [vacateReason, setVacateReason] = useState('');
   const [lastReceiptUrl, setLastReceiptUrl] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(isLive || awaitingLiveRestore);
   const [actionLoading, setActionLoading] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [arrivalDismissed, setArrivalDismissed] = useState(false);
 
   // Demo mode hold state
   const [demoLockBedId, setDemoLockBedId] = useState(null);
@@ -176,22 +184,29 @@ export default function StudentBedsPage() {
 
   useEffect(() => {
     if (isLive) {
+      setRooms([]);
       loadLiveBootstrap();
-    } else if (initialHostelParam || initialRoomParam) {
-      if (initialHostelParam && HOSTEL_BLOCKS.some((h) => h.id === initialHostelParam)) {
-        setHostelId(initialHostelParam);
-      }
-      if (initialRoomParam) {
-        const matchRoom = INITIAL_ROOMS.find(
-          (r) => r.roomNumber.toLowerCase() === initialRoomParam.toLowerCase()
-        );
-        if (matchRoom) {
-          setHostelId(matchRoom.hostelId);
-          setSelectedBedId(matchRoom.beds[0]?.id ?? 'b-201-b');
-        }
+    } else if (!authLoading) {
+      setRooms((prev) => (prev.length ? prev : INITIAL_ROOMS));
+      setSelectedBedId((prev) => prev ?? 'b-201-b');
+    }
+  }, [isLive, authLoading, loadLiveBootstrap]);
+
+  useEffect(() => {
+    if (isLive || authLoading) return;
+    if (initialHostelParam && HOSTEL_BLOCKS.some((h) => h.id === initialHostelParam)) {
+      setHostelId(initialHostelParam);
+    }
+    if (initialRoomParam) {
+      const matchRoom = INITIAL_ROOMS.find(
+        (r) => r.roomNumber.toLowerCase() === initialRoomParam.toLowerCase()
+      );
+      if (matchRoom) {
+        setHostelId(matchRoom.hostelId);
+        setSelectedBedId(matchRoom.beds[0]?.id ?? 'b-201-b');
       }
     }
-  }, [isLive, loadLiveBootstrap, initialHostelParam, initialRoomParam]);
+  }, [isLive, authLoading, initialHostelParam, initialRoomParam]);
 
   // Real-time Socket.io bed updates
   const handleBedLockSocket = useCallback(
@@ -242,6 +257,24 @@ export default function StudentBedsPage() {
   const handleGridInvalidate = useCallback(() => {
     if (isLive && hostelId) loadAvailability(hostelId);
   }, [isLive, hostelId, loadAvailability]);
+
+  const handleLockExpire = useCallback(() => {
+    if (isLive) {
+      loadLiveBootstrap();
+    } else if (demoLockBedId) {
+      setRooms((prev) =>
+        prev.map((room) => ({
+          ...room,
+          beds: room.beds.map((b) =>
+            b.id === demoLockBedId && b.status === 'soft_locked'
+              ? { ...b, status: 'available', lockExpiresAt: undefined, lockedBy: undefined }
+              : b
+          ),
+        }))
+      );
+      setDemoLockBedId(null);
+    }
+  }, [isLive, loadLiveBootstrap, demoLockBedId]);
 
   useSocket(SOCKET_EVENTS.BED_LOCK, handleBedLockSocket);
   useSocket(SOCKET_EVENTS.BED_UNLOCK, handleBedUnlockSocket);
@@ -459,7 +492,18 @@ export default function StudentBedsPage() {
     }
   };
 
+  const handleConfirmedAction = async () => {
+    if (!confirmAction) return;
+    if (confirmAction.type === 'release') {
+      await handleReleaseHold(confirmAction.bedId);
+    } else if (confirmAction.type === 'vacate') {
+      await handleVacateBooking();
+    }
+    setConfirmAction(null);
+  };
+
   const isRoomChangeWindow = currentRound?.type === 'room_change';
+  const showArrivalBanner = Boolean((initialHostelParam || initialRoomParam) && !arrivalDismissed);
 
   return (
     <RoleShell allowedRole={['student', 'warden']}>
@@ -487,6 +531,34 @@ export default function StudentBedsPage() {
       />
 
       <div className="od-workspace-pad">
+        {showArrivalBanner && (
+          <AlertBanner
+            variant="info"
+            title="Arrived from Campus Wing Explorer"
+            action={
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => {
+                  setArrivalDismissed(true);
+                  setSearchParams({}, { replace: true });
+                }}
+              >
+                Clear Arrival Focus
+              </Button>
+            }
+          >
+            Focused on{' '}
+            <strong className="od-mono">{activeHostel.name.split('·')[0].trim()}</strong>
+            {initialRoomParam ? (
+              <>
+                {' '}· Room <strong className="od-mono">{initialRoomParam}</strong>
+              </>
+            ) : null}
+            . Select an available bed cell below to start your 10-minute allocation hold.
+          </AlertBanner>
+        )}
+
         {/* ── Filter Controls ──────────────────────────────────────────────── */}
         <div className="od-bed-controls">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
@@ -620,7 +692,7 @@ export default function StudentBedsPage() {
                                   ₹{(bed.price ?? activeHostel.feePerSem).toLocaleString('en-IN')}
                                 </div>
                                 {isLocked && bed.lockExpiresAt && (
-                                  <CountdownTimer expiresAt={bed.lockExpiresAt} />
+                                  <CountdownTimer expiresAt={bed.lockExpiresAt} onExpire={handleLockExpire} />
                                 )}
                               </div>
                             </button>
@@ -663,7 +735,9 @@ export default function StudentBedsPage() {
                         Complete fee step before timer expires.
                       </p>
                     </div>
-                    {myLockedBed.lockExpiresAt && <CountdownTimer expiresAt={myLockedBed.lockExpiresAt} />}
+                    {myLockedBed.lockExpiresAt && (
+                      <CountdownTimer expiresAt={myLockedBed.lockExpiresAt} onExpire={handleLockExpire} />
+                    )}
                   </div>
                 )}
 
@@ -772,7 +846,18 @@ export default function StudentBedsPage() {
                           <PlusCircle size={14} aria-hidden="true" />
                           {(isLive ? myBooking?.lockExtendedOnce : demoExtendedOnce) ? 'Extended Once' : 'Extend +10m'}
                         </Button>
-                        <Button fullWidth variant="secondary" onClick={() => handleReleaseHold(selectedBed.id)} disabled={actionLoading}>
+                        <Button
+                          fullWidth
+                          variant="secondary"
+                          onClick={() =>
+                            setConfirmAction({
+                              type: 'release',
+                              bedId: selectedBed.id,
+                              bedCode: selectedBed.code,
+                            })
+                          }
+                          disabled={actionLoading}
+                        >
                           Release Hold
                         </Button>
                       </div>
@@ -805,7 +890,17 @@ export default function StudentBedsPage() {
                     onChange={(e) => setVacateReason(e.target.value)}
                     placeholder="Semester completion or transfer"
                   />
-                  <Button variant="secondary" size="sm" onClick={handleVacateBooking} loading={actionLoading}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setConfirmAction({
+                        type: 'vacate',
+                        bedCode: myBooking.bedCode || myBooking.roomNumber,
+                      })
+                    }
+                    loading={actionLoading}
+                  >
                     <LogOut size={14} aria-hidden="true" />
                     Submit Vacate Request
                   </Button>
@@ -815,6 +910,25 @@ export default function StudentBedsPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={
+          confirmAction?.type === 'vacate'
+            ? `Request vacate for ${confirmAction.bedCode}?`
+            : `Release hold on Bed ${confirmAction?.bedCode ?? ''}?`
+        }
+        description={
+          confirmAction?.type === 'vacate'
+            ? 'Submitting a vacate request routes your assigned bed to the Warden office for checkout approval.'
+            : 'Releasing your 10-minute soft lock immediately returns this bed to the open campus pool for other students.'
+        }
+        confirmLabel={confirmAction?.type === 'vacate' ? 'Submit Vacate Request' : 'Release Hold'}
+        confirmVariant="danger"
+        loading={actionLoading}
+        onConfirm={handleConfirmedAction}
+        onCancel={() => setConfirmAction(null)}
+      />
     </RoleShell>
   );
 }
