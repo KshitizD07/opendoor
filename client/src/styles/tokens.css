@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Opendoor Design Tokens — Single Source of Truth
+   Contract: CONTRACT/design-tokens.md
+   Aesthetic: Architectural Luxury & Civic Precision
+   ========================================================================== */
+
+:root {
+  /* ── 1. Typography Families ─────────────────────────────────────────────── */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ── 2. Type Scale ──────────────────────────────────────────────────────── */
+  --text-display-xl: clamp(2.75rem, 5vw, 4.5rem);
+  --lh-display-xl: 1.04;
+  --ls-display-xl: -0.025em;
+
+  --text-display-lg: clamp(2rem, 3.5vw, 3rem);
+  --lh-display-lg: 1.10;
+  --ls-display-lg: -0.015em;
+
+  --text-heading-xl: 1.75rem;
+  --lh-heading-xl: 1.25;
+  --ls-heading-xl: -0.02em;
+
+  --text-heading-lg: 1.375rem;
+  --lh-heading-lg: 1.3;
+  --ls-heading-lg: -0.015em;
+
+  --text-heading-md: 1.0625rem;
+  --lh-heading-md: 1.4;
+  --ls-heading-md: -0.01em;
+
+  --text-body-lg: 1rem;
+  --lh-body-lg: 1.6;
+
+  --text-body-md: 0.875rem;
+  --lh-body-md: 1.5;
+
+  --text-body-sm: 0.75rem;
+  --lh-body-sm: 1.45;
+  --ls-body-sm: 0.01em;
+
+  --text-label-caps: 0.6875rem;
+  --lh-label-caps: 1.2;
+  --ls-label-caps: 0.09em;
+
+  --text-mono-md: 0.875rem;
+  --lh-mono-md: 1.4;
+
+  /* ── 3. Light Editorial Surfaces & Dark Architectural Stages ────────────── */
+  --bg-canvas: #FAF8F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2EEE5;
+
+  --bg-stage: #0B0E11;
+  --bg-stage-elevated: #141920;
+  --bg-stage-subtle: #1C232D;
+  --bg-ink: #0B0E11;
+
+  --text-primary: #0B0E11;
+  --text-secondary: #48505B;
+  --text-muted: #646D78;
+  --text-inverse: #FAF8F4;
+  --text-inverse-muted: #9AA4B2;
+
+  --border-hairline: #E4DFD4;
+  --border-strong: #C9C1B2;
+  --border-dark-hairline: #242C37;
+  --border-focus: #0F4C3A;
+
+  /* ── 4. Brand & Luxury Accent Tokens ────────────────────────────────────── */
+  --brand-primary: #0F4C3A;
+  --brand-primary-hover: #0A382A;
+  --brand-primary-tint: #E6F0EC;
+  --brand-primary-on-dark: #34B38A;
+
+  --brand-gold: #C8A45D;
+  --brand-gold-hover: #D8B774;
+  --brand-gold-deep: #876627;
+  --brand-gold-tint: #F7F1E3;
+
+  --brand-accent: #B84A27;
+  --brand-accent-tint: #FDF0EC;
+
+  /* ── 5. Semantic & Domain State Tokens (Light + Dark Stage) ─────────────── */
+  --state-success-bg: #E3F5EB;
+  --state-success-fg: #0F5C36;
+  --state-success-dark-bg: #102B20;
+  --state-success-dark-fg: #5CD6A0;
+
+  --state-warning-bg: #FEF3DC;
+  --state-warning-fg: #9A5B06;
+  --state-warning-dark-bg: #2D2210;
+  --state-warning-dark-fg: #F3B753;
+
+  --state-danger-bg: #FDE8E8;
+  --state-danger-fg: #B42318;
+  --state-danger-dark-bg: #31161A;
+  --state-danger-dark-fg: #F97A7A;
+
+  --state-info-bg: #E4F1FA;
+  --state-info-fg: #0E5A8A;
+  --state-info-dark-bg: #132638;
+  --state-info-dark-fg: #6BB9F0;
+
+  --state-neutral-bg: #F2EEE5;
+  --state-neutral-fg: #48505B;
+  --state-neutral-dark-bg: #1C232D;
+  --state-neutral-dark-fg: #9AA4B2;
+
+  /* ── 6. Spacing Scale (4px base) ────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* ── 7. Layout, Container & Radii ───────────────────────────────────────── */
+  --container-max: 1280px;
+  --gutter-mobile: 16px;
+  --gutter-desktop: 32px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  /* ── 8. Elevation ───────────────────────────────────────────────────────── */
+  --shadow-none: none;
+  --shadow-md: 0 12px 32px -6px rgba(11, 14, 17, 0.14);
+
+  /* ── 9. Motion & Easing ─────────────────────────────────────────────────── */
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+
+  --ease-fast: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── 10. Legacy Compatibility Aliases (migrated components) ─────────────── */
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-primary-hover);
+  --color-primary-light: var(--brand-primary-tint);
+  --color-success: var(--state-success-fg);
+  --color-success-light: var(--state-success-bg);
+  --color-danger: var(--state-danger-fg);
+  --color-danger-light: var(--state-danger-bg);
+  --color-warning: var(--state-warning-fg);
+  --color-warning-light: var(--state-warning-bg);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-disabled: var(--text-muted);
+  --color-border: var(--border-hairline);
+  --color-border-focus: rgba(15, 76, 58, 0.25);
+  --color-bg: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --shadow-sm: none;
+  --transition-fast: var(--duration-fast) var(--ease-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}
