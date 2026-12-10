@@ -109,8 +109,9 @@
 
 @media (min-width: 1024px) {
   .od-hero-grid {
-    grid-template-columns: 6fr 6fr;
+    grid-template-columns: 5fr 7fr;
     gap: var(--space-10);
+    align-items: center;
   }
 }
 
@@ -258,6 +259,12 @@
 @media (min-width: 768px) {
   .od-role-matrix {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1360px) {
+  .od-role-matrix {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

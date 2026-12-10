@@ -123,9 +123,9 @@
   --space-24: 96px;
 
   /* ── 7. Layout, Container & Radii ───────────────────────────────────────── */
-  --container-max: 1280px;
+  --container-max: 100%;
   --gutter-mobile: 16px;
-  --gutter-desktop: 32px;
+  --gutter-desktop: clamp(28px, 3.5vw, 64px);
 
   --radius-xs: 4px;
   --radius-sm: 6px;

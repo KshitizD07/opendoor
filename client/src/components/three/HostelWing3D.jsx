@@ -977,7 +977,7 @@ export default function HostelWing3D({
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
         style={{
-          height: '340px',
+          height: 'clamp(340px, 44vh, 460px)',
           width: '100%',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-dark-hairline)',
