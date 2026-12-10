@@ -17,10 +17,12 @@ export default function ForgotPasswordPage() {
   const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [errorTone, setErrorTone] = useState('danger');
 
   const handleRequest = async (e) => {
     e.preventDefault();
     if (!email.trim()) {
+      setErrorTone('danger');
       setError('University email is required.');
       return;
     }
@@ -31,12 +33,13 @@ export default function ForgotPasswordPage() {
       addToast('If an account exists for that email, a reset token has been issued.', 'success');
       setStep('reset');
     } catch (err) {
-      const msg = !err.status || err.status >= 500
-        ? 'Reset request recorded in offline preview mode.'
-        : err.message;
-      addToast(msg, !err.status ? 'info' : 'error');
-      if (!err.status) setStep('reset');
-      else setError(msg);
+      const offline = !err.status || err.status >= 500;
+      const msg = offline
+        ? 'Campus API is unreachable right now. Password recovery requires a live backend connection—please retry once online.'
+        : err.message || 'Unable to issue reset token.';
+      setErrorTone(offline ? 'warning' : 'danger');
+      setError(msg);
+      addToast(msg, offline ? 'warning' : 'error');
     } finally {
       setLoading(false);
     }
@@ -45,6 +48,7 @@ export default function ForgotPasswordPage() {
   const handleReset = async (e) => {
     e.preventDefault();
     if (!token.trim() || newPassword.length < 8) {
+      setErrorTone('danger');
       setError('Provide the reset token and a new password (min 8 characters).');
       return;
     }
@@ -59,7 +63,13 @@ export default function ForgotPasswordPage() {
       addToast('Password updated. You may now sign in.', 'success');
       setStep('done');
     } catch (err) {
-      setError(err.message || 'Unable to reset password.');
+      const offline = !err.status || err.status >= 500;
+      setErrorTone(offline ? 'warning' : 'danger');
+      setError(
+        offline
+          ? 'Campus API is unreachable right now. Reconnect before submitting your reset token.'
+          : err.message || 'Unable to reset password.'
+      );
     } finally {
       setLoading(false);
     }
@@ -111,7 +121,18 @@ export default function ForgotPasswordPage() {
 
           {error && (
             <div style={{ marginBottom: 'var(--space-4)' }}>
-              <AlertBanner variant="danger">{error}</AlertBanner>
+              <AlertBanner
+                variant={errorTone}
+                action={
+                  errorTone === 'warning' && (
+                    <Link to="/login" className="od-btn od-btn--secondary od-btn--xs">
+                      Go to Sign In &amp; Demo Workspaces
+                    </Link>
+                  )
+                }
+              >
+                {error}
+              </AlertBanner>
             </div>
           )}
 
@@ -122,7 +143,10 @@ export default function ForgotPasswordPage() {
                 name="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
                 placeholder="aarav.mehta@univ.edu"
                 required
               />

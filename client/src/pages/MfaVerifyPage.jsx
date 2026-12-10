@@ -17,6 +17,7 @@ export default function MfaVerifyPage() {
 
   const mfaToken = location.state?.mfaToken ?? '';
   const email = location.state?.email ?? 'Super Admin';
+  const sessionMissing = !mfaToken;
 
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -91,29 +92,48 @@ export default function MfaVerifyPage() {
             </p>
           </div>
 
-          {error && (
-            <div style={{ marginBottom: 'var(--space-4)' }}>
-              <AlertBanner variant="danger">{error}</AlertBanner>
-            </div>
-          )}
+          {sessionMissing ? (
+            <AlertBanner
+              variant="warning"
+              title="MFA session expired or missing"
+              action={
+                <Link to="/login" className="od-btn od-btn--primary od-btn--sm">
+                  Return to Sign In
+                </Link>
+              }
+            >
+              Your temporary two-factor challenge token is unavailable after a page reload. Sign in again to issue a fresh TOTP prompt.
+            </AlertBanner>
+          ) : (
+            <>
+              {error && (
+                <div style={{ marginBottom: 'var(--space-4)' }}>
+                  <AlertBanner variant="danger">{error}</AlertBanner>
+                </div>
+              )}
 
-          <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <Input
-              label="6-Digit TOTP Code"
-              name="code"
-              inputMode="numeric"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="123456"
-              required
-            />
-            <Button type="submit" fullWidth loading={loading}>
-              <ShieldCheck size={15} aria-hidden="true" />
-              Verify &amp; Enter Console
-              <ArrowRight size={15} aria-hidden="true" />
-            </Button>
-          </form>
+              <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                <Input
+                  label="6-Digit TOTP Code"
+                  name="code"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                    if (error) setError('');
+                  }}
+                  placeholder="123456"
+                  required
+                />
+                <Button type="submit" fullWidth loading={loading}>
+                  <ShieldCheck size={15} aria-hidden="true" />
+                  Verify &amp; Enter Console
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Button>
+              </form>
+            </>
+          )}
         </div>
       </main>
     </div>
