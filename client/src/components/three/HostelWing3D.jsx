@@ -1034,8 +1034,8 @@ export default function HostelWing3D({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {/* Interactive Obsidian 3D Canvas Stage */}
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* Floating Transparent Interactive 3D Stage */}
       <div
         ref={stageRef}
         onPointerEnter={handlePointerEnter}
@@ -1045,12 +1045,9 @@ export default function HostelWing3D({
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerLeaveStage}
         style={{
-          height: 'clamp(340px, 44vh, 460px)',
+          height: 'clamp(420px, 56vh, 560px)',
           width: '100%',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-dark-hairline)',
-          background: 'radial-gradient(circle at 50% 35%, #161E24 0%, #0B0E11 78%)',
-          overflow: 'hidden',
+          overflow: 'visible',
           position: 'relative',
           cursor: isDragging ? 'grabbing' : 'grab',
           touchAction: 'none',
@@ -1059,13 +1056,11 @@ export default function HostelWing3D({
       >
         <Canvas
           frameloop="demand"
-          dpr={[1, 2]}
-          gl={{ antialias: true, powerPreference: 'default', alpha: true }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
           camera={{ position: [5.8, 3.4, 5.6], fov: 33 }}
+          style={{ background: 'transparent' }}
         >
-          <color attach="background" args={['#0B0E11']} />
-          <fog attach="fog" args={['#0B0E11', 12, 24]} />
-
           {/* Studio & Forest / Electric-Purple Rim Lighting */}
           <ambientLight intensity={0.55} color="#E6E1D6" />
           <hemisphereLight args={['#F5F0E6', '#13181E', 0.54]} />
@@ -1097,70 +1092,6 @@ export default function HostelWing3D({
             dragMovedRef={dragMovedRef}
           />
         </Canvas>
-
-        {/* Bottom HUD Telemetry Overlay */}
-        <div
-          className="od-mono"
-          style={{
-            position: 'absolute',
-            bottom: '10px',
-            left: '12px',
-            right: '12px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '4px 10px',
-            pointerEvents: 'none',
-            fontSize: '10px',
-            color: 'var(--text-inverse-muted)',
-            backgroundColor: 'rgba(11, 14, 17, 0.74)',
-            border: '1px solid var(--border-dark-hairline)',
-            borderRadius: 'var(--radius-xs)',
-            padding: '5px 10px',
-            backdropFilter: 'blur(6px)',
-          }}
-        >
-          <span>
-            DRAG ORBIT · SCROLL/PINCH ZOOM · CLICK BAY ·{' '}
-            {isDragging ? 'PAUSED (DRAG)' : isHovering ? 'PAUSED (HOVER)' : shouldAutoRotate ? 'AUTO-ORBIT' : 'PAUSED'}
-          </span>
-          <span style={{ color: 'var(--brand-purple-hover)' }}>
-            {wing?.code} · {activeFloor === 'all' ? `${floorCount} FLOORS` : `FLOOR ${activeFloor}`} · {focusPreset.toUpperCase()}
-          </span>
-        </div>
-      </div>
-
-      {/* Architectural Glazing Status Key */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '12px',
-          fontSize: '11px',
-          color: 'var(--text-inverse-muted)',
-        }}
-      >
-        {[
-          { label: 'Available', color: '#34D399' },
-          { label: '10m Hold', color: '#F3B753' },
-          { label: 'Your Room', color: '#A855F7' },
-          { label: 'Occupied', color: '#E7DEC9' },
-          { label: 'Maintenance', color: '#E0643E' },
-        ].map((item) => (
-          <span key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '2px',
-                backgroundColor: item.color,
-                display: 'inline-block',
-              }}
-            />
-            {item.label}
-          </span>
-        ))}
       </div>
     </div>
   );
