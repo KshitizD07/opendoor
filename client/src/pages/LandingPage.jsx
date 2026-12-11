@@ -11,6 +11,7 @@ import AppShell from '@/components/layout/AppShell';
 import { Card, CardBody } from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Logo from '@/components/ui/Logo';
+import { ThresholdReveal, DoorStagger, DoorStaggerItem } from '@/components/motion';
 import HostelWingExplorer from '@/components/three/HostelWingExplorer';
 import { api } from '@/lib/api';
 import { API } from '@/lib/constants';
@@ -200,7 +201,7 @@ export default function LandingPage() {
           <Link to="/login" className="od-btn od-btn--ghost od-btn--sm">
             Sign In
           </Link>
-          <Link to="/student/beds" className="od-btn od-btn--gold od-btn--sm">
+          <Link to="/student/beds" className="od-btn od-btn--purple od-btn--sm">
             Explore Beds
           </Link>
         </>
@@ -209,133 +210,141 @@ export default function LandingPage() {
       {/* ── 1. Obsidian Architectural 3D Hero Stage ────────────────────────── */}
       <section className="od-landing-hero od-landing-hero--stage">
         <div className="od-container">
-          <div className="od-edition-bar">
-            <Badge variant={isLiveTelemetry ? 'success' : 'gold'} dot size="md">
-              {isLiveTelemetry
-                ? `Live Campus Telemetry · ${wings.length} Wings Connected`
-                : 'Showcase Preview · Offline Sample Data'}
-            </Badge>
-            <span className="od-label-caps" style={{ color: 'var(--text-inverse-muted)' }}>
-              Architectural Luxury &amp; Civic Precision · Campus Edition
-            </span>
-          </div>
+          <ThresholdReveal mode="mount" direction="left" duration={0.42}>
+            <div className="od-edition-bar">
+              <Badge variant={isLiveTelemetry ? 'success' : 'purple'} dot size="md">
+                {isLiveTelemetry
+                  ? `Live Campus Telemetry · ${wings.length} Wings Connected`
+                  : 'Showcase Preview · Offline Sample Data'}
+              </Badge>
+              <span className="od-label-caps" style={{ color: 'var(--text-inverse-muted)' }}>
+                Forest, Sand &amp; Precision · Campus Edition
+              </span>
+            </div>
+          </ThresholdReveal>
 
           <div className="od-hero-grid">
             {/* Left Editorial Column on Obsidian Stage */}
-            <div>
-              <h1 className="od-display-xl" style={{ color: 'var(--text-inverse)' }}>
-                Hostel allocation and gate verification, built with{' '}
-                <span style={{ color: 'var(--brand-gold)', fontStyle: 'italic' }}>
-                  architectural order.
-                </span>
-              </h1>
+            <ThresholdReveal mode="mount" direction="center" delay={0.05} duration={0.52}>
+              <div>
+                <h1 className="od-display-xl" style={{ color: 'var(--text-inverse)' }}>
+                  Hostel allocation and gate verification, built with{' '}
+                  <span style={{ color: 'var(--brand-purple-hover)', fontStyle: 'italic' }}>
+                    architectural order.
+                  </span>
+                </h1>
 
-              <p className="od-hero-lead">
-                Opendoor unifies bed booking, warden check-in verification, Razorpay dues
-                reconciliation, and cryptographic QR gate passes into one auditable campus
-                ledger—engineered for students, wardens, and main-gate security teams.
-              </p>
+                <p className="od-hero-lead">
+                  Opendoor unifies bed booking, warden check-in verification, Razorpay dues
+                  reconciliation, and cryptographic QR gate passes into one auditable campus
+                  ledger—engineered for students, wardens, and main-gate security teams.
+                </p>
 
-              <div className="od-hero-cta-row">
-                <Link to="/student/beds" className="od-btn od-btn--gold od-btn--lg">
-                  Explore Bed &amp; Room Grid
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <Link to="/guard/scanner" className="od-btn od-btn--primary od-btn--lg">
-                  <ScanLine size={16} aria-hidden="true" />
-                  Launch Guard HUD
-                </Link>
-                <Link to="/login" className="od-btn od-btn--secondary od-btn--lg">
-                  Sign In
-                </Link>
+                <div className="od-hero-cta-row">
+                  <Link to="/student/beds" className="od-btn od-btn--purple od-btn--lg">
+                    Explore Bed &amp; Room Grid
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link to="/guard/scanner" className="od-btn od-btn--primary od-btn--lg">
+                    <ScanLine size={16} aria-hidden="true" />
+                    Launch Guard HUD
+                  </Link>
+                  <Link to="/login" className="od-btn od-btn--secondary od-btn--lg">
+                    Sign In
+                  </Link>
+                </div>
+
+                {/* 1px Ruled Telemetry Ledger Strip */}
+                <div className="od-ledger-strip">
+                  <div className="od-ledger-cell">
+                    <span className="od-label-caps">Allocation Engine</span>
+                    <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-primary-on-dark)' }}>
+                      10:00 TTL
+                    </span>
+                    <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
+                      Concurrency-safe bed soft lock
+                    </span>
+                  </div>
+
+                  <div className="od-ledger-cell">
+                    <span className="od-label-caps">Gate Verification</span>
+                    <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-purple-hover)' }}>
+                      JWT · Anti-Replay
+                    </span>
+                    <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
+                      Offline-resilient guard scan log
+                    </span>
+                  </div>
+
+                  <div className="od-ledger-cell">
+                    <span className="od-label-caps">Hostel Standard Tariff</span>
+                    <span className="od-ledger-value od-mono" style={{ color: 'var(--text-inverse)' }}>
+                      ₹{activeWing.feePerSem.toLocaleString('en-IN')}
+                    </span>
+                    <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
+                      Per semester · {activeWing.code}
+                    </span>
+                  </div>
+                </div>
               </div>
-
-              {/* 1px Ruled Telemetry Ledger Strip */}
-              <div className="od-ledger-strip">
-                <div className="od-ledger-cell">
-                  <span className="od-label-caps">Allocation Engine</span>
-                  <span className="od-ledger-value od-mono" style={{ color: 'var(--text-inverse)' }}>
-                    10:00 TTL
-                  </span>
-                  <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                    Concurrency-safe bed soft lock
-                  </span>
-                </div>
-
-                <div className="od-ledger-cell">
-                  <span className="od-label-caps">Gate Verification</span>
-                  <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-gold)' }}>
-                    JWT · Anti-Replay
-                  </span>
-                  <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                    Offline-resilient guard scan log
-                  </span>
-                </div>
-
-                <div className="od-ledger-cell">
-                  <span className="od-label-caps">Hostel Standard Tariff</span>
-                  <span className="od-ledger-value od-mono" style={{ color: 'var(--text-inverse)' }}>
-                    ₹{activeWing.feePerSem.toLocaleString('en-IN')}
-                  </span>
-                  <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                    Per semester · {activeWing.code}
-                  </span>
-                </div>
-              </div>
-            </div>
+            </ThresholdReveal>
 
             {/* Right Unboxed Interactive 3D Campus & Digital GatePass Stage */}
-            <div id="wing-preview-slot" className="od-stage-shell">
-              <div className="od-stage-header">
-                <div style={{ minWidth: 0 }}>
-                  <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
-                    {isLiveTelemetry ? 'Live Campus Wing & GatePass Stage' : 'Showcase Wing & GatePass Stage'}
-                  </p>
-                  <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
-                    {activeWing.name}
-                  </h2>
-                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
-                    Warden: {activeWing.warden} · Curfew <span className="od-mono">{activeWing.curfew}</span>
-                  </p>
+            <ThresholdReveal mode="mount" direction="right" delay={0.12} duration={0.54}>
+              <div id="wing-preview-slot" className="od-stage-shell">
+                <div className="od-stage-header">
+                  <div style={{ minWidth: 0 }}>
+                    <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
+                      {isLiveTelemetry ? 'Live Campus Wing & GatePass Stage' : 'Showcase Wing & GatePass Stage'}
+                    </p>
+                    <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
+                      {activeWing.name}
+                    </h2>
+                    <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
+                      Warden: {activeWing.warden} · Curfew <span className="od-mono">{activeWing.curfew}</span>
+                    </p>
+                  </div>
+                  <Badge variant={isLiveTelemetry ? 'success' : 'purple'} dot>
+                    {occupancyPct}% Full ({activeWing.occupied}/{activeWing.capacity})
+                  </Badge>
                 </div>
-                <Badge variant={isLiveTelemetry ? 'success' : 'gold'} dot>
-                  {occupancyPct}% Full ({activeWing.occupied}/{activeWing.capacity})
-                </Badge>
-              </div>
 
-              <HostelWingExplorer
-                wings={wings}
-                wing={activeWing}
-                onSelectWing={handleSelectWing}
-                selectedRoom={selectedRoomId}
-                onSelectRoom={(room) => setSelectedRoomId(room.id)}
-                darkStage
-              />
-            </div>
+                <HostelWingExplorer
+                  wings={wings}
+                  wing={activeWing}
+                  onSelectWing={handleSelectWing}
+                  selectedRoom={selectedRoomId}
+                  onSelectRoom={(room) => setSelectedRoomId(room.id)}
+                  darkStage
+                />
+              </div>
+            </ThresholdReveal>
           </div>
         </div>
       </section>
 
-      {/* ── Warm Alabaster Editorial Sections ─────────────────────────────── */}
+      {/* ── Sand Beige Editorial Sections ─────────────────────────────────── */}
       <div className="od-landing-editorial">
         {/* ── 2. State Machine & Operational Ledger ─────────────────────────── */}
         <section className="od-landing-section">
           <div className="od-container">
-            <div className="od-section-head">
-              <div>
-                <p className="od-label-caps" style={{ color: 'var(--brand-gold-deep)', marginBottom: '6px' }}>
-                  Deterministic Campus Lifecycle
+            <ThresholdReveal mode="scroll" direction="left">
+              <div className="od-section-head">
+                <div>
+                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '6px' }}>
+                    Deterministic Campus Lifecycle
+                  </p>
+                  <h2 className="od-display-lg">Four verified checkpoints from lock to gate exit.</h2>
+                </div>
+                <p style={{ fontSize: 'var(--text-body-md)', color: 'var(--text-secondary)', maxWidth: '40ch' }}>
+                  Every state transition leaves an auditable record across PostgreSQL and real-time campus terminals.
                 </p>
-                <h2 className="od-display-lg">Four verified checkpoints from lock to gate exit.</h2>
               </div>
-              <p style={{ fontSize: 'var(--text-body-md)', color: 'var(--text-secondary)', maxWidth: '40ch' }}>
-                Every state transition leaves an auditable record across PostgreSQL and real-time campus terminals.
-              </p>
-            </div>
+            </ThresholdReveal>
 
-            <div className="od-flow-table">
+            <DoorStagger className="od-flow-table">
               {WORKFLOW_STEPS.map((step) => (
-                <div key={step.code} className="od-flow-step">
+                <DoorStaggerItem key={step.code} className="od-flow-step">
                   <span className="od-mono od-label-caps" style={{ color: 'var(--brand-primary)' }}>
                     {step.code}
                   </span>
@@ -356,85 +365,89 @@ export default function LandingPage() {
                   >
                     {step.transition}
                   </div>
-                </div>
+                </DoorStaggerItem>
               ))}
-            </div>
+            </DoorStagger>
           </div>
         </section>
 
         {/* ── 3. Role Portal Entry Matrix ───────────────────────────────────── */}
         <section className="od-landing-section">
           <div className="od-container">
-            <div className="od-section-head">
-              <div>
-                <p className="od-label-caps" style={{ color: 'var(--brand-accent)', marginBottom: '6px' }}>
-                  Role-Scoped Workspaces
-                </p>
-                <h2 className="od-display-lg">Inspect every operational view live.</h2>
+            <ThresholdReveal mode="scroll" direction="left">
+              <div className="od-section-head">
+                <div>
+                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '6px' }}>
+                    Role-Scoped Workspaces
+                  </p>
+                  <h2 className="od-display-lg">Inspect every operational view live.</h2>
+                </div>
+                <Link to="/profile/settings" className="od-btn od-btn--secondary od-btn--sm">
+                  Account &amp; Profile Settings
+                </Link>
               </div>
-              <Link to="/profile/settings" className="od-btn od-btn--secondary od-btn--sm">
-                Account &amp; Profile Settings
-              </Link>
-            </div>
+            </ThresholdReveal>
 
-            <div className="od-role-matrix">
+            <DoorStagger className="od-role-matrix">
               {ROLE_PORTAL_DEFS.map((portal) => {
                 const Icon = portal.icon;
                 return (
-                  <Card key={portal.href} interactive>
-                    <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', height: '100%' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-                        <span className="od-mono od-label-caps" style={{ color: 'var(--brand-primary)' }}>
-                          {portal.code}
-                        </span>
-                        <span
+                  <DoorStaggerItem key={portal.href} style={{ display: 'flex' }}>
+                    <Card interactive style={{ width: '100%' }}>
+                      <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', height: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
+                          <span className="od-mono od-label-caps" style={{ color: 'var(--brand-primary)' }}>
+                            {portal.code}
+                          </span>
+                          <span
+                            style={{
+                              width: '34px',
+                              height: '34px',
+                              borderRadius: 'var(--radius-sm)',
+                              backgroundColor: 'var(--brand-purple-tint)',
+                              border: '1px solid rgba(109, 40, 217, 0.22)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <Icon size={17} color="var(--brand-purple-deep)" aria-hidden="true" />
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 className="od-heading-lg">{portal.title}</h3>
+                          <p style={{ marginTop: '6px', color: 'var(--text-secondary)', fontSize: 'var(--text-body-md)' }}>
+                            {portal.description}
+                          </p>
+                        </div>
+
+                        <div
                           style={{
-                            width: '34px',
-                            height: '34px',
-                            borderRadius: 'var(--radius-sm)',
-                            backgroundColor: 'var(--bg-subtle)',
-                            border: '1px solid var(--border-hairline)',
-                            display: 'inline-flex',
+                            marginTop: 'auto',
+                            paddingTop: 'var(--space-4)',
+                            borderTop: '1px solid var(--border-hairline)',
+                            display: 'flex',
+                            flexWrap: 'wrap',
                             alignItems: 'center',
-                            justifyContent: 'center',
+                            justifyContent: 'space-between',
+                            gap: 'var(--space-3)',
                           }}
                         >
-                          <Icon size={17} color="var(--text-primary)" aria-hidden="true" />
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="od-heading-lg">{portal.title}</h3>
-                        <p style={{ marginTop: '6px', color: 'var(--text-secondary)', fontSize: 'var(--text-body-md)' }}>
-                          {portal.description}
-                        </p>
-                      </div>
-
-                      <div
-                        style={{
-                          marginTop: 'auto',
-                          paddingTop: 'var(--space-4)',
-                          borderTop: '1px solid var(--border-hairline)',
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 'var(--space-3)',
-                        }}
-                      >
-                        <span className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                          {portalMetrics[portal.id]}
-                        </span>
-                        <Link to={portal.href} className="od-btn od-btn--secondary od-btn--sm">
-                          {portal.cta}
-                          <ArrowRight size={14} aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </CardBody>
-                  </Card>
+                          <span className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                            {portalMetrics[portal.id]}
+                          </span>
+                          <Link to={portal.href} className="od-btn od-btn--secondary od-btn--sm">
+                            {portal.cta}
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  </DoorStaggerItem>
                 );
               })}
-            </div>
+            </DoorStagger>
           </div>
         </section>
 

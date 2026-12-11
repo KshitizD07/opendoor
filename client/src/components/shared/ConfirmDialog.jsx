@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { DoorSwingPanel } from '@/components/motion';
 import Button from '@/components/ui/Button';
 
 const FOCUSABLE_SELECTOR =
@@ -65,53 +67,65 @@ export default function ConfirmDialog({
     };
   }, [open, loading]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="od-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="od-confirm-title"
-      aria-describedby={description ? 'od-confirm-desc' : undefined}
-      onClick={() => !loading && onCancel?.()}
-    >
-      <div ref={dialogRef} className="od-modal" onClick={(e) => e.stopPropagation()}>
-        <h2
-          id="od-confirm-title"
-          className="od-heading-lg"
-          style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="confirm-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="od-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="od-confirm-title"
+          aria-describedby={description ? 'od-confirm-desc' : undefined}
+          onClick={() => !loading && onCancel?.()}
         >
-          {title}
-        </h2>
-        {description && (
-          <p
-            id="od-confirm-desc"
-            style={{
-              fontSize: 'var(--text-body-md)',
-              color: 'var(--text-secondary)',
-              lineHeight: 'var(--lh-body-md)',
-            }}
+          <DoorSwingPanel
+            ref={dialogRef}
+            hinge="left"
+            className="od-modal"
+            onClick={(e) => e.stopPropagation()}
           >
-            {description}
-          </p>
-        )}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 'var(--space-2)',
-            marginTop: 'var(--space-6)',
-          }}
-        >
-          <Button ref={cancelRef} variant="secondary" size="sm" disabled={loading} onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button variant={confirmVariant} size="sm" loading={loading} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </div>
-    </div>
+            <h2
+              id="od-confirm-title"
+              className="od-heading-lg"
+              style={{ color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}
+            >
+              {title}
+            </h2>
+            {description && (
+              <p
+                id="od-confirm-desc"
+                style={{
+                  fontSize: 'var(--text-body-md)',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 'var(--lh-body-md)',
+                }}
+              >
+                {description}
+              </p>
+            )}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 'var(--space-2)',
+                marginTop: 'var(--space-6)',
+              }}
+            >
+              <Button ref={cancelRef} variant="secondary" size="sm" disabled={loading} onClick={onCancel}>
+                Cancel
+              </Button>
+              <Button variant={confirmVariant} size="sm" loading={loading} onClick={onConfirm}>
+                {confirmLabel}
+              </Button>
+            </div>
+          </DoorSwingPanel>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

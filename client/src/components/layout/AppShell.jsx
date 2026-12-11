@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { DoorSwingPanel } from '@/components/motion';
 import {
   LayoutGrid,
   BedDouble,
@@ -144,8 +146,8 @@ export default function AppShell({
                     style={
                       darkTopbar
                         ? {
-                            color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
-                            borderBottomColor: active ? 'var(--brand-gold)' : 'transparent',
+                            color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
+                            borderBottomColor: active ? 'var(--brand-purple)' : 'transparent',
                           }
                         : undefined
                     }
@@ -185,8 +187,8 @@ export default function AppShell({
                         style={
                           darkTopbar
                             ? {
-                                color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
-                                borderBottomColor: active ? 'var(--brand-gold)' : 'transparent',
+                                color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
+                                borderBottomColor: active ? 'var(--brand-purple)' : 'transparent',
                               }
                             : undefined
                         }
@@ -214,133 +216,141 @@ export default function AppShell({
           </div>
         </header>
 
-        {drawerOpen && (
-          <div
-            className="od-drawer-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation"
-            onClick={() => setDrawerOpen(false)}
-          >
-            <div
-              className="od-drawer-panel"
-              onClick={(e) => e.stopPropagation()}
-              style={
-                darkTopbar
-                  ? {
-                      backgroundColor: 'var(--bg-stage-elevated)',
-                      borderRightColor: 'var(--border-dark-hairline)',
-                      color: 'var(--text-inverse)',
-                    }
-                  : undefined
-              }
+        <AnimatePresence>
+          {drawerOpen && (
+            <motion.div
+              key="topbar-drawer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="od-drawer-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              onClick={() => setDrawerOpen(false)}
             >
-              <div
-                className="od-sidebar-brand"
-                style={darkTopbar ? { borderBottomColor: 'var(--border-dark-hairline)' } : undefined}
-              >
-                <Logo size="sm" theme={darkTopbar ? 'dark' : 'light'} href="/" />
-                <button
-                  type="button"
-                  className="od-btn od-btn--ghost od-btn--xs"
-                  aria-label="Close navigation menu"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <nav className="od-sidebar-nav" aria-label="Mobile primary navigation">
-                <p
-                  className="od-label-caps"
-                  style={{
-                    padding: '4px 12px 6px',
-                    color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
-                  }}
-                >
-                  Campus Showcase
-                </p>
-                {(navItems ?? SHOWCASE_NAV).map((item) => {
-                  const active = isLinkActive(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      className={cn('od-nav-link', active && 'od-nav-link--active')}
-                      style={
-                        darkTopbar
-                          ? {
-                              color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
-                              backgroundColor: active ? 'rgba(200, 164, 93, 0.14)' : undefined,
-                              borderLeftColor: active ? 'var(--brand-gold)' : undefined,
-                            }
-                          : undefined
+              <DoorSwingPanel
+                hinge="left"
+                className="od-drawer-panel"
+                onClick={(e) => e.stopPropagation()}
+                style={
+                  darkTopbar
+                    ? {
+                        backgroundColor: 'var(--bg-stage-elevated)',
+                        borderRightColor: 'var(--border-dark-hairline)',
+                        color: 'var(--text-inverse)',
                       }
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                {!navItems && visibleStaffNav.length > 0 && (
-                  <div
+                    : undefined
+                }
+              >
+                <div
+                  className="od-sidebar-brand"
+                  style={darkTopbar ? { borderBottomColor: 'var(--border-dark-hairline)' } : undefined}
+                >
+                  <Logo size="sm" theme={darkTopbar ? 'dark' : 'light'} href="/" />
+                  <button
+                    type="button"
+                    className="od-btn od-btn--ghost od-btn--xs"
+                    aria-label="Close navigation menu"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <nav className="od-sidebar-nav" aria-label="Mobile primary navigation">
+                  <p
+                    className="od-label-caps"
                     style={{
-                      marginTop: 'var(--space-3)',
-                      paddingTop: 'var(--space-3)',
-                      borderTop: `1px solid ${darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)'}`,
+                      padding: '4px 12px 6px',
+                      color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
                     }}
                   >
-                    <p
-                      className="od-label-caps"
+                    Campus Showcase
+                  </p>
+                  {(navItems ?? SHOWCASE_NAV).map((item) => {
+                    const active = isLinkActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        to={item.href}
+                        className={cn('od-nav-link', active && 'od-nav-link--active')}
+                        style={
+                          darkTopbar
+                            ? {
+                                color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
+                                backgroundColor: active ? 'rgba(168, 85, 247, 0.16)' : undefined,
+                                borderLeftColor: active ? 'var(--brand-purple)' : undefined,
+                              }
+                            : undefined
+                        }
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                  {!navItems && visibleStaffNav.length > 0 && (
+                    <div
                       style={{
-                        padding: '4px 12px 6px',
-                        color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
+                        marginTop: 'var(--space-3)',
+                        paddingTop: 'var(--space-3)',
+                        borderTop: `1px solid ${darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)'}`,
                       }}
                     >
-                      Staff Terminals
-                    </p>
-                    {visibleStaffNav.map((item) => {
-                      const active = isLinkActive(item.href);
-                      return (
-                        <Link
-                          key={item.href}
-                          to={item.href}
-                          className={cn('od-nav-link', active && 'od-nav-link--active')}
-                          style={
-                            darkTopbar
-                              ? {
-                                  color: active ? 'var(--brand-gold)' : 'var(--text-inverse-muted)',
-                                  backgroundColor: active ? 'rgba(200, 164, 93, 0.14)' : undefined,
-                                  borderLeftColor: active ? 'var(--brand-gold)' : undefined,
-                                }
-                              : undefined
-                          }
-                        >
-                          {item.label}
-                        </Link>
-                      );
-                    })}
+                      <p
+                        className="od-label-caps"
+                        style={{
+                          padding: '4px 12px 6px',
+                          color: darkTopbar ? 'var(--text-inverse-muted)' : undefined,
+                        }}
+                      >
+                        Staff Terminals
+                      </p>
+                      {visibleStaffNav.map((item) => {
+                        const active = isLinkActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            to={item.href}
+                            className={cn('od-nav-link', active && 'od-nav-link--active')}
+                            style={
+                              darkTopbar
+                                ? {
+                                    color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
+                                    backgroundColor: active ? 'rgba(168, 85, 247, 0.16)' : undefined,
+                                    borderLeftColor: active ? 'var(--brand-purple)' : undefined,
+                                  }
+                                : undefined
+                            }
+                          >
+                            {item.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      marginTop: 'var(--space-4)',
+                      paddingTop: 'var(--space-4)',
+                      borderTop: `1px solid ${darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)'}`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <Link to="/login" className="od-btn od-btn--secondary od-btn--sm od-btn--full">
+                      Sign In
+                    </Link>
+                    <Link to="/register" className="od-btn od-btn--primary od-btn--sm od-btn--full">
+                      Student Registration
+                    </Link>
                   </div>
-                )}
-                <div
-                  style={{
-                    marginTop: 'var(--space-4)',
-                    paddingTop: 'var(--space-4)',
-                    borderTop: `1px solid ${darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)'}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                  }}
-                >
-                  <Link to="/login" className="od-btn od-btn--secondary od-btn--sm od-btn--full">
-                    Sign In
-                  </Link>
-                  <Link to="/register" className="od-btn od-btn--primary od-btn--sm od-btn--full">
-                    Student Registration
-                  </Link>
-                </div>
-              </nav>
-            </div>
-          </div>
-        )}
+                </nav>
+              </DoorSwingPanel>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <main id="main-content" className="od-shell-main">
           {children}
@@ -378,7 +388,7 @@ export default function AppShell({
               Demo
             </Badge>
           )}
-          <Badge variant={darkSidebar ? 'gold' : 'primary'} size="sm">
+          <Badge variant={darkSidebar ? 'purple' : 'primary'} size="sm">
             {role.replace('_', ' ')}
           </Badge>
         </div>
@@ -512,35 +522,46 @@ export default function AppShell({
             </button>
             <Logo size="sm" theme={darkSidebar ? 'dark' : 'light'} href="/" />
           </div>
-          <Badge variant={darkSidebar ? 'gold' : 'primary'} size="sm">
+          <Badge variant={darkSidebar ? 'purple' : 'primary'} size="sm">
             {roleLabel}
           </Badge>
         </header>
 
         {/* Mobile Drawer */}
-        {drawerOpen && (
-          <div
-            className="od-drawer-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Workspace navigation"
-            onClick={() => setDrawerOpen(false)}
-          >
-            <div className="od-drawer-panel" onClick={(e) => e.stopPropagation()}>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px', borderBottom: '1px solid var(--border-hairline)' }}>
-                <button
-                  type="button"
-                  className="od-btn od-btn--ghost od-btn--xs"
-                  aria-label="Close workspace menu"
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <X size={16} /> Close
-                </button>
-              </div>
-              {renderSidebarBody()}
-            </div>
-          </div>
-        )}
+        <AnimatePresence>
+          {drawerOpen && (
+            <motion.div
+              key="sidebar-drawer"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="od-drawer-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Workspace navigation"
+              onClick={() => setDrawerOpen(false)}
+            >
+              <DoorSwingPanel
+                hinge="left"
+                className="od-drawer-panel"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px', borderBottom: '1px solid var(--border-hairline)' }}>
+                  <button
+                    type="button"
+                    className="od-btn od-btn--ghost od-btn--xs"
+                    aria-label="Close workspace menu"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <X size={16} /> Close
+                  </button>
+                </div>
+                {renderSidebarBody()}
+              </DoorSwingPanel>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <main id="main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {children}

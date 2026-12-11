@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 
@@ -74,18 +75,21 @@ export function ThresholdReveal({
  * DoorSwingPanel
  * Hinged 3D-perspective door swing for drawers, modals, and auth entry panels.
  */
-export function DoorSwingPanel({
-  children,
-  hinge = 'left', // 'left' | 'right'
-  className,
-  style,
-  ...rest
-}) {
+export const DoorSwingPanel = forwardRef(function DoorSwingPanel(
+  {
+    children,
+    hinge = 'left', // 'left' | 'right'
+    className,
+    style,
+    ...rest
+  },
+  ref
+) {
   const prefersReduced = useReducedMotion();
 
   if (prefersReduced) {
     return (
-      <div className={className} style={style} {...rest}>
+      <div ref={ref} className={className} style={style} {...rest}>
         {children}
       </div>
     );
@@ -97,6 +101,7 @@ export function DoorSwingPanel({
 
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, x: startX, rotateY: startAngle }}
       animate={{ opacity: 1, x: 0, rotateY: 0 }}
       exit={{ opacity: 0, x: startX * 0.75, rotateY: startAngle * 0.6 }}
@@ -112,7 +117,7 @@ export function DoorSwingPanel({
       {children}
     </motion.div>
   );
-}
+});
 
 /**
  * DoorRoute
