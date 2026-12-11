@@ -1,18 +1,18 @@
 import { resolveWingRooms } from '@/lib/demoData';
 
 const LIGHT_COLORS = {
-  available: { fill: '#E3F5EB', stroke: '#0F5C36', tag: 'OPEN' },
+  available: { fill: '#DFEBE5', stroke: '#114B38', tag: 'OPEN' },
   soft_locked: { fill: '#FEF3DC', stroke: '#9A5B06', tag: 'LOCK' },
-  assigned: { fill: '#F2EEE5', stroke: '#646D78', tag: 'FULL' },
-  yours: { fill: '#F7F1E3', stroke: '#876627', tag: 'YOURS' },
+  assigned: { fill: '#E7DEC9', stroke: '#5C6760', tag: 'FULL' },
+  yours: { fill: '#EDE4FF', stroke: '#6D28D9', tag: 'YOURS' },
   blocked: { fill: '#FDE8E8', stroke: '#B42318', tag: 'MAINT' },
 };
 
 const DARK_COLORS = {
-  available: { fill: '#102B20', stroke: '#5CD6A0', tag: 'OPEN' },
+  available: { fill: '#102B20', stroke: '#34D399', tag: 'OPEN' },
   soft_locked: { fill: '#2D2210', stroke: '#F3B753', tag: 'LOCK' },
-  assigned: { fill: '#1C232D', stroke: '#9AA4B2', tag: 'FULL' },
-  yours: { fill: '#2A2212', stroke: '#C8A45D', tag: 'YOURS' },
+  assigned: { fill: '#1B222A', stroke: '#9BA5B2', tag: 'FULL' },
+  yours: { fill: '#281845', stroke: '#C084FC', tag: 'YOURS' },
   blocked: { fill: '#31161A', stroke: '#F97A7A', tag: 'MAINT' },
 };
 
@@ -89,17 +89,17 @@ export default function HostelWingSchematic2D({
             width="348"
             height={svgHeight - 12}
             rx="6"
-            fill={darkStage ? '#141920' : '#FFFFFF'}
-            stroke={darkStage ? '#242C37' : '#C9C1B2'}
+            fill={darkStage ? '#13181E' : '#FBF8F2'}
+            stroke={darkStage ? '#232B35' : '#BFB094'}
             strokeWidth="1.2"
           />
-          {/* Champagne Gold Cornice Line */}
+          {/* Electric Purple Cornice Line */}
           <line
             x1="14"
             y1="10"
             x2="346"
             y2="10"
-            stroke={darkStage ? '#C8A45D' : '#876627'}
+            stroke={darkStage ? '#A855F7' : '#6D28D9'}
             strokeWidth="1.5"
           />
 
@@ -116,7 +116,7 @@ export default function HostelWingSchematic2D({
                   y={y + 23}
                   fontSize="9"
                   fontWeight="700"
-                  fill={darkStage ? '#C8A45D' : '#48505B'}
+                  fill={darkStage ? '#C084FC' : '#3D4A43'}
                   fontFamily="monospace"
                 >
                   FL {floorNum}
@@ -126,7 +126,7 @@ export default function HostelWingSchematic2D({
                   y1={y + rowHeight - 6}
                   x2="342"
                   y2={y + rowHeight - 6}
-                  stroke={darkStage ? '#242C37' : '#E4DFD4'}
+                  stroke={darkStage ? '#232B35' : '#D8CCB5'}
                   strokeWidth="1"
                 />
                 {floorRooms.map((room, rIdx) => {
@@ -147,7 +147,7 @@ export default function HostelWingSchematic2D({
                         height={rowHeight - 12}
                         rx="4"
                         fill={palette.fill}
-                        stroke={isSelected ? (darkStage ? '#C8A45D' : '#0B0E11') : palette.stroke}
+                        stroke={isSelected ? (darkStage ? '#A855F7' : '#6D28D9') : palette.stroke}
                         strokeWidth={isSelected ? '2' : '1.1'}
                       />
                       <text
@@ -155,7 +155,7 @@ export default function HostelWingSchematic2D({
                         y={y + 18}
                         fontSize="10"
                         fontWeight="700"
-                        fill={darkStage ? '#FAF8F4' : '#0B0E11'}
+                        fill={darkStage ? '#F5F0E6' : '#0D1612'}
                         fontFamily="monospace"
                       >
                         {room.id}

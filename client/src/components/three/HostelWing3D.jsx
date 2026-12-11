@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { resolveWingRooms } from '@/lib/demoData';
 
 const ROOM_STATE_PALETTE = {
-  available: { fill: '#155E47', emissive: '#34B38A', emissiveIntensity: 0.42, label: 'Available' },
+  available: { fill: '#114B38', emissive: '#34D399', emissiveIntensity: 0.45, label: 'Available' },
   soft_locked: { fill: '#8A5612', emissive: '#F3B753', emissiveIntensity: 0.48, label: '10m Hold' },
-  assigned: { fill: '#3A424D', emissive: '#E6D9BE', emissiveIntensity: 0.24, label: 'Occupied' },
-  yours: { fill: '#876627', emissive: '#C8A45D', emissiveIntensity: 0.65, label: 'Yours' },
+  assigned: { fill: '#3A424D', emissive: '#E7DEC9', emissiveIntensity: 0.24, label: 'Occupied' },
+  yours: { fill: '#5B21B6', emissive: '#A855F7', emissiveIntensity: 0.72, label: 'Yours' },
   blocked: { fill: '#7B2D18', emissive: '#E0643E', emissiveIntensity: 0.45, label: 'Maint' },
 };
 
@@ -27,7 +27,7 @@ function createGatePassTexture({ wingCode = 'NIL-B', curfew = '22:00 IST', roomI
   ctx.fillRect(0, 0, 512, 320);
 
   // Subtle architectural grid lines
-  ctx.strokeStyle = 'rgba(200, 164, 93, 0.14)';
+  ctx.strokeStyle = 'rgba(168, 85, 247, 0.16)';
   ctx.lineWidth = 1;
   for (let x = 24; x < 512; x += 32) {
     ctx.beginPath();
@@ -36,20 +36,20 @@ function createGatePassTexture({ wingCode = 'NIL-B', curfew = '22:00 IST', roomI
     ctx.stroke();
   }
 
-  // Champagne gold outer hairline border
-  ctx.strokeStyle = '#C8A45D';
+  // Electric purple outer hairline border
+  ctx.strokeStyle = '#A855F7';
   ctx.lineWidth = 3;
   ctx.strokeRect(14, 14, 484, 292);
 
   // Header kicker
-  ctx.fillStyle = '#C8A45D';
+  ctx.fillStyle = '#C084FC';
   ctx.font = '600 14px monospace';
   ctx.fillText('OPENDOOR · DIGITAL GATEPASS', 34, 48);
 
   // Status badge pill
   ctx.fillStyle = '#102B20';
   ctx.fillRect(34, 64, 156, 26);
-  ctx.strokeStyle = '#34B38A';
+  ctx.strokeStyle = '#34D399';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(34, 64, 156, 26);
   ctx.fillStyle = '#5CD6A0';
@@ -57,19 +57,19 @@ function createGatePassTexture({ wingCode = 'NIL-B', curfew = '22:00 IST', roomI
   ctx.fillText('JWT VERIFIED · OK', 46, 81);
 
   // Main Pass ID & Room
-  ctx.fillStyle = '#FAF8F4';
+  ctx.fillStyle = '#F5F0E6';
   ctx.font = '700 26px monospace';
   ctx.fillText('GP-2026-8812', 34, 134);
 
-  ctx.fillStyle = '#9AA4B2';
+  ctx.fillStyle = '#9BA5B2';
   ctx.font = '500 16px sans-serif';
   ctx.fillText('Aarav Mehta · 2026CS0412', 34, 166);
-  ctx.fillStyle = '#FAF8F4';
+  ctx.fillStyle = '#F5F0E6';
   ctx.font = '600 15px monospace';
   ctx.fillText(`${wingCode} · Room ${roomId}`, 34, 194);
 
   // Divider
-  ctx.strokeStyle = '#242C37';
+  ctx.strokeStyle = '#232B35';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(34, 224);
@@ -77,10 +77,10 @@ function createGatePassTexture({ wingCode = 'NIL-B', curfew = '22:00 IST', roomI
   ctx.stroke();
 
   // Footer curfew metadata
-  ctx.fillStyle = '#C8A45D';
+  ctx.fillStyle = '#C084FC';
   ctx.font = '600 13px monospace';
   ctx.fillText(`CURFEW ${curfew}`, 34, 254);
-  ctx.fillStyle = '#9AA4B2';
+  ctx.fillStyle = '#9BA5B2';
   ctx.font = '500 12px monospace';
   ctx.fillText('JTI: jti_9a2f7c01e4', 34, 278);
 
@@ -88,7 +88,7 @@ function createGatePassTexture({ wingCode = 'NIL-B', curfew = '22:00 IST', roomI
   const qrX = 338;
   const qrY = 82;
   const qrSize = 140;
-  ctx.fillStyle = '#FAF8F4';
+  ctx.fillStyle = '#F5F0E6';
   ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
 
   const cells = 11;
@@ -166,7 +166,7 @@ function createPlinthGridGeometry() {
   return geometry;
 }
 
-function getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffset }) {
+function getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffset, autoYaw = 0 }) {
   const floorStep = 0.68;
   const baseY = -((floorCount - 1) * floorStep) / 2 - 0.25;
 
@@ -204,7 +204,7 @@ function getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbit
 
   if (focusPreset === 'atrium') {
     const target = new THREE.Vector3(0, 0.15, 0);
-    const yaw = 0.16 + orbitOffset.yaw;
+    const yaw = 0.16 + orbitOffset.yaw + autoYaw;
     const pitch = 0.18 + orbitOffset.pitch;
     const dist = Math.max(3.6, Math.min(8.2, 5.1 + floorCount * 0.28 + orbitOffset.zoom));
     return {
@@ -221,7 +221,7 @@ function getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbit
   const floorFocusY =
     activeFloor !== 'all' ? baseY + (Number(activeFloor) - 1) * floorStep + 0.18 : 0.05;
   const target = new THREE.Vector3(0.55, floorFocusY, 0.1);
-  const yaw = -0.62 + orbitOffset.yaw;
+  const yaw = -0.62 + orbitOffset.yaw + autoYaw;
   const pitch = 0.42 + orbitOffset.pitch;
   const dist = Math.max(4.5, Math.min(10.5, 6.8 + floorCount * 0.42 + orbitOffset.zoom));
   return {
@@ -234,18 +234,35 @@ function getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbit
   };
 }
 
-function CameraRig({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffset }) {
+function CameraRig({
+  focusPreset,
+  floorCount,
+  activeRoom,
+  activeFloor,
+  orbitOffset,
+  shouldAutoRotate,
+  resetNonce,
+}) {
   const { camera, invalidate } = useThree();
   const currentPos = useRef(new THREE.Vector3(5.8, 3.4, 5.6));
   const currentTarget = useRef(new THREE.Vector3(0.55, 0.05, 0.1));
   const initialized = useRef(false);
-
-  const goal = useMemo(
-    () => getCameraGoal({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffset }),
-    [focusPreset, floorCount, activeRoom, activeFloor, orbitOffset]
-  );
+  const autoYawRef = useRef(0);
 
   useEffect(() => {
+    autoYawRef.current = 0;
+    invalidate();
+  }, [resetNonce, invalidate]);
+
+  useEffect(() => {
+    const goal = getCameraGoal({
+      focusPreset,
+      floorCount,
+      activeRoom,
+      activeFloor,
+      orbitOffset,
+      autoYaw: autoYawRef.current,
+    });
     if (!initialized.current) {
       currentPos.current.copy(goal.position);
       currentTarget.current.copy(goal.target);
@@ -254,10 +271,24 @@ function CameraRig({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffs
       initialized.current = true;
     }
     invalidate();
-  }, [camera, goal, invalidate]);
+  }, [camera, focusPreset, floorCount, activeRoom, activeFloor, orbitOffset, shouldAutoRotate, invalidate]);
 
   useFrame((_, delta) => {
-    const alpha = 1 - Math.exp(-7.5 * Math.min(delta, 0.05));
+    const dt = Math.min(delta, 0.05);
+    if (shouldAutoRotate) {
+      autoYawRef.current += dt * 0.068;
+    }
+
+    const goal = getCameraGoal({
+      focusPreset,
+      floorCount,
+      activeRoom,
+      activeFloor,
+      orbitOffset,
+      autoYaw: autoYawRef.current,
+    });
+
+    const alpha = 1 - Math.exp(-7.5 * dt);
     currentPos.current.lerp(goal.position, alpha);
     currentTarget.current.lerp(goal.target, alpha);
 
@@ -266,7 +297,7 @@ function CameraRig({ focusPreset, floorCount, activeRoom, activeFloor, orbitOffs
 
     const posDist = currentPos.current.distanceTo(goal.position);
     const targetDist = currentTarget.current.distanceTo(goal.target);
-    if (posDist > 0.004 || targetDist > 0.004) {
+    if (shouldAutoRotate || posDist > 0.004 || targetDist > 0.004) {
       invalidate();
     }
   });
@@ -327,15 +358,15 @@ function GatePassSpecimen({ geo, gatePassTexture, focusPreset, onFocusGatePass, 
     >
       {/* Architectural Display Pedestal */}
       <mesh position={[0, -0.58, -0.05]} geometry={geo.passPedestal}>
-        <meshStandardMaterial color="#141920" roughness={0.5} metalness={0.45} />
+        <meshStandardMaterial color="#13181E" roughness={0.5} metalness={0.45} />
       </mesh>
       <mesh position={[0, -0.47, -0.05]} rotation={[Math.PI / 2, 0, 0]} geometry={geo.passRing}>
-        <meshStandardMaterial color="#C8A45D" roughness={0.25} metalness={0.85} />
+        <meshStandardMaterial color="#A855F7" roughness={0.22} metalness={0.85} />
       </mesh>
 
-      {/* Brushed Champagne Gold Bezel */}
+      {/* Electric Purple Metallic Bezel */}
       <mesh geometry={geo.passBezel}>
-        <meshStandardMaterial color="#C8A45D" roughness={0.24} metalness={0.86} />
+        <meshStandardMaterial color="#9333EA" roughness={0.22} metalness={0.86} />
       </mesh>
 
       {/* Obsidian Card Body */}
@@ -534,13 +565,13 @@ function ArchitecturalCampusScene({
 
         {/* Stepped Obsidian/Slate Plaza Plinth */}
         <mesh position={[0, -0.26, 0]} geometry={geo.outerPlaza}>
-          <meshStandardMaterial color="#141920" roughness={0.82} metalness={0.14} />
+          <meshStandardMaterial color="#13181E" roughness={0.82} metalness={0.14} />
         </mesh>
         <mesh position={[0, -0.19, 0]} geometry={geo.plazaGoldInlay}>
-          <meshStandardMaterial color="#C8A45D" roughness={0.32} metalness={0.78} />
+          <meshStandardMaterial color="#A855F7" roughness={0.28} metalness={0.78} />
         </mesh>
         <mesh position={[0, -0.14, 0]} geometry={geo.innerPodium}>
-          <meshStandardMaterial color="#1C232D" roughness={0.75} metalness={0.12} />
+          <meshStandardMaterial color="#1B222A" roughness={0.75} metalness={0.12} />
         </mesh>
 
         {/* Entrance Steps & Courtyard Reflecting Strip */}
@@ -551,32 +582,32 @@ function ArchitecturalCampusScene({
           <meshStandardMaterial color="#303A49" roughness={0.6} />
         </mesh>
         <mesh position={[-1.45, -0.07, 1.35]} geometry={geo.courtyardWater}>
-          <meshStandardMaterial color="#0F4C3A" roughness={0.15} metalness={0.35} emissive="#0A382A" emissiveIntensity={0.25} />
+          <meshStandardMaterial color="#114B38" roughness={0.15} metalness={0.35} emissive="#0B3728" emissiveIntensity={0.35} />
         </mesh>
 
-        {/* Warm Courtyard Bollard Lights */}
+        {/* Electric Purple & Sand Courtyard Bollard Lights */}
         {[-2.1, -0.78, 0.78, 2.1].map((bx) => (
           <mesh key={bx} position={[bx, -0.01, 1.58]} geometry={geo.bollardGeo}>
-            <meshStandardMaterial color="#252D38" emissive="#E8C27A" emissiveIntensity={0.55} roughness={0.3} />
+            <meshStandardMaterial color="#252D38" emissive="#C084FC" emissiveIntensity={0.65} roughness={0.3} />
           </mesh>
         ))}
 
-        {/* Colonnade Structural Columns with Champagne Gold Capitals & Bases */}
+        {/* Colonnade Structural Columns with Electric Purple Capitals & Bases */}
         {columnPositions.map(([cx, cz], idx) => (
           <group key={idx} position={[cx, totalHeight / 2 - 0.04, cz]}>
             <mesh geometry={geo.columnShaft}>
               <meshStandardMaterial color="#2A3340" roughness={0.42} metalness={0.48} />
             </mesh>
             <mesh position={[0, -(totalHeight + 0.1) / 2, 0]} geometry={geo.columnCap}>
-              <meshStandardMaterial color="#C8A45D" roughness={0.3} metalness={0.8} />
+              <meshStandardMaterial color="#9333EA" roughness={0.28} metalness={0.82} />
             </mesh>
             <mesh position={[0, (totalHeight + 0.1) / 2, 0]} geometry={geo.columnCap}>
-              <meshStandardMaterial color="#C8A45D" roughness={0.3} metalness={0.8} />
+              <meshStandardMaterial color="#9333EA" roughness={0.28} metalness={0.82} />
             </mesh>
           </group>
         ))}
 
-        {/* Cantilevered Floor Slabs with Brushed Champagne Gold Fascia Trim */}
+        {/* Cantilevered Sand Beige Floor Slabs with Electric Purple Fascia Trim */}
         {Array.from({ length: floorCount }).map((_, fl) => {
           const floorNum = fl + 1;
           const isFloorDimmed = activeFloor !== 'all' && Number(activeFloor) !== floorNum;
@@ -587,8 +618,8 @@ function ArchitecturalCampusScene({
             <group key={fl} position={[0, slabY, 0]}>
               <mesh geometry={geo.slabCore}>
                 <meshStandardMaterial
-                  color="#EFECE4"
-                  roughness={0.58}
+                  color="#E8DEC8"
+                  roughness={0.6}
                   metalness={0.08}
                   transparent={isFloorDimmed}
                   opacity={slabOpacity}
@@ -596,16 +627,16 @@ function ArchitecturalCampusScene({
               </mesh>
               <lineSegments geometry={geo.slabEdges}>
                 <lineBasicMaterial
-                  color={isFloorDimmed ? '#48505B' : '#9AA4B2'}
+                  color={isFloorDimmed ? '#48505B' : '#BFB094'}
                   transparent={isFloorDimmed}
                   opacity={isFloorDimmed ? 0.35 : 1}
                 />
               </lineSegments>
-              {/* Gold Fascia Perimeter Trim */}
+              {/* Electric Purple Fascia Perimeter Trim */}
               <mesh position={[0, 0, 1.19]} geometry={geo.fasciaFrontBack}>
                 <meshStandardMaterial
-                  color="#C8A45D"
-                  roughness={0.28}
+                  color="#A855F7"
+                  roughness={0.26}
                   metalness={0.82}
                   transparent={isFloorDimmed}
                   opacity={slabOpacity}
@@ -613,8 +644,8 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[0, 0, -1.19]} geometry={geo.fasciaFrontBack}>
                 <meshStandardMaterial
-                  color="#C8A45D"
-                  roughness={0.28}
+                  color="#A855F7"
+                  roughness={0.26}
                   metalness={0.82}
                   transparent={isFloorDimmed}
                   opacity={slabOpacity}
@@ -622,8 +653,8 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[2.24, 0, 0]} geometry={geo.fasciaSide}>
                 <meshStandardMaterial
-                  color="#C8A45D"
-                  roughness={0.28}
+                  color="#A855F7"
+                  roughness={0.26}
                   metalness={0.82}
                   transparent={isFloorDimmed}
                   opacity={slabOpacity}
@@ -631,8 +662,8 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[-2.24, 0, 0]} geometry={geo.fasciaSide}>
                 <meshStandardMaterial
-                  color="#C8A45D"
-                  roughness={0.28}
+                  color="#A855F7"
+                  roughness={0.26}
                   metalness={0.82}
                   transparent={isFloorDimmed}
                   opacity={slabOpacity}
@@ -642,20 +673,20 @@ function ArchitecturalCampusScene({
           );
         })}
 
-        {/* Central Translucent Glass Atrium Core & Interior Skybridges */}
+        {/* Central Translucent Forest-Glass Atrium Core & Interior Skybridges */}
         <group position={[0, totalHeight / 2 - 0.02, 0]}>
           <mesh geometry={geo.atriumGlass}>
             <meshStandardMaterial
-              color="#7CB2C4"
+              color="#34D399"
               transparent
-              opacity={0.22}
+              opacity={0.2}
               roughness={0.12}
               metalness={0.25}
               depthWrite={false}
             />
           </mesh>
           <lineSegments geometry={geo.atriumFrame}>
-            <lineBasicMaterial color="#C8A45D" />
+            <lineBasicMaterial color="#A855F7" />
           </lineSegments>
           {Array.from({ length: Math.max(1, floorCount - 1) }).map((_, idx) => (
             <mesh
@@ -663,7 +694,7 @@ function ArchitecturalCampusScene({
               position={[0, -totalHeight / 2 + (idx + 1) * floorStep - 0.04, 0]}
               geometry={geo.skybridge}
             >
-              <meshStandardMaterial color="#C8A45D" roughness={0.35} metalness={0.65} />
+              <meshStandardMaterial color="#9333EA" roughness={0.32} metalness={0.72} />
             </mesh>
           ))}
         </group>
@@ -671,14 +702,14 @@ function ArchitecturalCampusScene({
         {/* Rooftop Canopy Pavilion, Pergola Louvers & Glass Atrium Skylight Lantern */}
         <group position={[0, totalHeight + 0.02, 0]}>
           <mesh geometry={geo.roofCanopy}>
-            <meshStandardMaterial color="#1C232D" roughness={0.45} metalness={0.35} />
+            <meshStandardMaterial color="#114B38" roughness={0.45} metalness={0.35} />
           </mesh>
           <mesh position={[0, 0, 1.26]} geometry={geo.fasciaFrontBack}>
-            <meshStandardMaterial color="#C8A45D" roughness={0.26} metalness={0.85} />
+            <meshStandardMaterial color="#A855F7" roughness={0.24} metalness={0.85} />
           </mesh>
           {[-1.5, -0.75, 0, 0.75, 1.5].map((lx) => (
             <mesh key={lx} position={[lx, 0.07, 0]} geometry={geo.pergolaBeam}>
-              <meshStandardMaterial color="#C8A45D" roughness={0.32} metalness={0.78} />
+              <meshStandardMaterial color="#A855F7" roughness={0.3} metalness={0.78} />
             </mesh>
           ))}
           {/* Rooftop Skylight Lantern over Central Atrium */}
@@ -687,9 +718,9 @@ function ArchitecturalCampusScene({
           </mesh>
           <mesh position={[0, 0.16, 0]} geometry={geo.skylightGlass}>
             <meshStandardMaterial
-              color="#8AC6D6"
-              emissive="#C8A45D"
-              emissiveIntensity={0.28}
+              color="#34D399"
+              emissive="#A855F7"
+              emissiveIntensity={0.34}
               transparent
               opacity={0.58}
               roughness={0.14}
@@ -697,7 +728,7 @@ function ArchitecturalCampusScene({
             />
           </mesh>
           <lineSegments position={[0, 0.16, 0]} geometry={geo.skylightEdges}>
-            <lineBasicMaterial color="#C8A45D" />
+            <lineBasicMaterial color="#C084FC" />
           </lineSegments>
         </group>
 
@@ -770,7 +801,7 @@ function ArchitecturalCampusScene({
               {/* Structural Mullion, Transom, Sun Louvers & Balcony Sill */}
               <mesh geometry={geo.bayMullion}>
                 <meshStandardMaterial
-                  color={isSelected ? '#C8A45D' : '#141920'}
+                  color={isSelected ? '#A855F7' : '#13181E'}
                   roughness={0.35}
                   metalness={0.65}
                   transparent={isFloorDimmed}
@@ -779,7 +810,7 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh geometry={geo.bayTransom}>
                 <meshStandardMaterial
-                  color={isSelected ? '#C8A45D' : '#141920'}
+                  color={isSelected ? '#A855F7' : '#13181E'}
                   roughness={0.35}
                   metalness={0.65}
                   transparent={isFloorDimmed}
@@ -788,7 +819,7 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[-0.44, 0, 0]} geometry={geo.bayLouver}>
                 <meshStandardMaterial
-                  color={isSelected ? '#C8A45D' : '#2A3340'}
+                  color={isSelected ? '#A855F7' : '#2A3340'}
                   roughness={0.38}
                   metalness={0.6}
                   transparent={isFloorDimmed}
@@ -797,7 +828,7 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[0.44, 0, 0]} geometry={geo.bayLouver}>
                 <meshStandardMaterial
-                  color={isSelected ? '#C8A45D' : '#2A3340'}
+                  color={isSelected ? '#A855F7' : '#2A3340'}
                   roughness={0.38}
                   metalness={0.6}
                   transparent={isFloorDimmed}
@@ -806,7 +837,7 @@ function ArchitecturalCampusScene({
               </mesh>
               <mesh position={[0, -0.21, 0]} geometry={geo.bayBalcony}>
                 <meshStandardMaterial
-                  color={isSelected ? '#C8A45D' : '#646D78'}
+                  color={isSelected ? '#A855F7' : '#646D78'}
                   roughness={0.32}
                   metalness={0.72}
                   transparent={isFloorDimmed}
@@ -817,7 +848,7 @@ function ArchitecturalCampusScene({
               {/* Crisp Selection Edge Highlight */}
               <lineSegments geometry={geo.bayEdges}>
                 <lineBasicMaterial
-                  color={isSelected ? '#C8A45D' : isHovered ? '#FAF8F4' : '#3C4654'}
+                  color={isSelected ? '#C084FC' : isHovered ? '#F5F0E6' : '#3C4654'}
                   transparent={isFloorDimmed}
                   opacity={isFloorDimmed ? 0.2 : 1}
                 />
@@ -852,6 +883,7 @@ export default function HostelWing3D({
   onFocusPresetChange,
   viewCommand,
   onSelectRoom,
+  autoRotate = true,
 }) {
   const floors = wing?.floors?.length ? wing.floors : [1, 2, 3];
   const floorCount = floors.length;
@@ -861,11 +893,22 @@ export default function HostelWing3D({
   const [internalPreset, setInternalPreset] = useState('overview');
   const focusPreset = controlledPreset ?? internalPreset;
   const [orbitOffset, setOrbitOffset] = useState({ yaw: 0, pitch: 0, zoom: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [resetNonce, setResetNonce] = useState(0);
   const stageRef = useRef(null);
   const pointersRef = useRef(new Map());
   const pinchDistanceRef = useRef(null);
   const dragMovedRef = useRef(false);
   const startPointerRef = useRef({ x: 0, y: 0 });
+  const hoverResumeTimerRef = useRef(null);
+
+  const isPresetOrbitable = focusPreset === 'overview' || focusPreset === 'atrium';
+  const shouldAutoRotate = autoRotate && isPresetOrbitable && !isHovering && !isDragging;
+
+  useEffect(() => () => {
+    if (hoverResumeTimerRef.current) clearTimeout(hoverResumeTimerRef.current);
+  }, []);
 
   // Reset orbit offset when parent HUD changes preset or issues zoom/reset command
   useEffect(() => {
@@ -877,6 +920,7 @@ export default function HostelWing3D({
     if (viewCommand.type === 'reset') {
       if (!controlledPreset) setInternalPreset('overview');
       setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
+      setResetNonce((n) => n + 1);
     } else if (viewCommand.type === 'zoom') {
       setOrbitOffset((prev) => ({
         ...prev,
@@ -910,7 +954,20 @@ export default function HostelWing3D({
     setOrbitOffset({ yaw: 0, pitch: 0, zoom: 0 });
   };
 
+  const handlePointerEnter = () => {
+    if (hoverResumeTimerRef.current) {
+      clearTimeout(hoverResumeTimerRef.current);
+      hoverResumeTimerRef.current = null;
+    }
+    setIsHovering(true);
+  };
+
   const handlePointerDown = (e) => {
+    if (hoverResumeTimerRef.current) {
+      clearTimeout(hoverResumeTimerRef.current);
+      hoverResumeTimerRef.current = null;
+    }
+    setIsDragging(true);
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointersRef.current.size === 1) {
       dragMovedRef.current = false;
@@ -964,6 +1021,16 @@ export default function HostelWing3D({
     if (pointersRef.current.size < 2) {
       pinchDistanceRef.current = null;
     }
+    if (pointersRef.current.size === 0) {
+      setIsDragging(false);
+    }
+  };
+
+  const handlePointerLeaveStage = (e) => {
+    handlePointerEnd(e);
+    hoverResumeTimerRef.current = setTimeout(() => {
+      setIsHovering(false);
+    }, 850);
   };
 
   return (
@@ -971,20 +1038,21 @@ export default function HostelWing3D({
       {/* Interactive Obsidian 3D Canvas Stage */}
       <div
         ref={stageRef}
+        onPointerEnter={handlePointerEnter}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        onPointerLeave={handlePointerEnd}
+        onPointerLeave={handlePointerLeaveStage}
         style={{
           height: 'clamp(340px, 44vh, 460px)',
           width: '100%',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-dark-hairline)',
-          background: 'radial-gradient(circle at 50% 35%, #1A212B 0%, #0B0E11 78%)',
+          background: 'radial-gradient(circle at 50% 35%, #161E24 0%, #0B0E11 78%)',
           overflow: 'hidden',
           position: 'relative',
-          cursor: 'grab',
+          cursor: isDragging ? 'grabbing' : 'grab',
           touchAction: 'none',
         }}
         aria-label={`Interactive 3D architectural model for ${wing?.name ?? 'hostel wing'} and Digital GatePass`}
@@ -998,13 +1066,13 @@ export default function HostelWing3D({
           <color attach="background" args={['#0B0E11']} />
           <fog attach="fog" args={['#0B0E11', 12, 24]} />
 
-          {/* Studio & Architectural Rim Lighting */}
-          <ambientLight intensity={0.55} color="#D8E0EB" />
-          <hemisphereLight args={['#FAF8F4', '#141920', 0.52]} />
-          <directionalLight position={[7, 10, 6]} intensity={1.8} color="#FFF2DC" />
-          <directionalLight position={[-7, 5, -5]} intensity={0.65} color="#7FA3C9" />
-          <directionalLight position={[0, 4, -8]} intensity={0.9} color="#C8A45D" />
-          <pointLight position={[0, 1.1, 0.8]} intensity={1.4} distance={6} color="#F5D08A" />
+          {/* Studio & Forest / Electric-Purple Rim Lighting */}
+          <ambientLight intensity={0.55} color="#E6E1D6" />
+          <hemisphereLight args={['#F5F0E6', '#13181E', 0.54]} />
+          <directionalLight position={[7, 10, 6]} intensity={1.75} color="#FAF3E6" />
+          <directionalLight position={[-7, 5, -5]} intensity={0.75} color="#34D399" />
+          <directionalLight position={[0, 4, -8]} intensity={1.05} color="#A855F7" />
+          <pointLight position={[0, 1.1, 0.8]} intensity={1.35} distance={6} color="#C084FC" />
 
           <CameraRig
             focusPreset={focusPreset}
@@ -1012,6 +1080,8 @@ export default function HostelWing3D({
             activeRoom={activeRoom}
             activeFloor={activeFloor}
             orbitOffset={orbitOffset}
+            shouldAutoRotate={shouldAutoRotate}
+            resetNonce={resetNonce}
           />
 
           <ArchitecturalCampusScene
@@ -1044,15 +1114,18 @@ export default function HostelWing3D({
             pointerEvents: 'none',
             fontSize: '10px',
             color: 'var(--text-inverse-muted)',
-            backgroundColor: 'rgba(11, 14, 17, 0.72)',
+            backgroundColor: 'rgba(11, 14, 17, 0.74)',
             border: '1px solid var(--border-dark-hairline)',
             borderRadius: 'var(--radius-xs)',
             padding: '5px 10px',
             backdropFilter: 'blur(6px)',
           }}
         >
-          <span>DRAG ORBIT · SCROLL/PINCH ZOOM · CLICK BAY</span>
-          <span style={{ color: 'var(--brand-gold)' }}>
+          <span>
+            DRAG ORBIT · SCROLL/PINCH ZOOM · CLICK BAY ·{' '}
+            {isDragging ? 'PAUSED (DRAG)' : isHovering ? 'PAUSED (HOVER)' : shouldAutoRotate ? 'AUTO-ORBIT' : 'PAUSED'}
+          </span>
+          <span style={{ color: 'var(--brand-purple-hover)' }}>
             {wing?.code} · {activeFloor === 'all' ? `${floorCount} FLOORS` : `FLOOR ${activeFloor}`} · {focusPreset.toUpperCase()}
           </span>
         </div>
@@ -1069,10 +1142,10 @@ export default function HostelWing3D({
         }}
       >
         {[
-          { label: 'Available', color: '#34B38A' },
+          { label: 'Available', color: '#34D399' },
           { label: '10m Hold', color: '#F3B753' },
-          { label: 'Your Room', color: '#C8A45D' },
-          { label: 'Occupied', color: '#E6D9BE' },
+          { label: 'Your Room', color: '#A855F7' },
+          { label: 'Occupied', color: '#E7DEC9' },
           { label: 'Maintenance', color: '#E0643E' },
         ].map((item) => (
           <span key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>

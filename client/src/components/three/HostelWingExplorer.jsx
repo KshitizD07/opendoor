@@ -6,6 +6,8 @@ import {
   Compass,
   Eye,
   Layers,
+  Pause,
+  Play,
   QrCode,
   RotateCcw,
   ZoomIn,
@@ -81,6 +83,7 @@ export default function HostelWingExplorer({
   const [mode, setMode] = useState('auto'); // 'auto' | '2d' | '3d'
   const [activeFloor, setActiveFloor] = useState('all');
   const [focusPreset, setFocusPreset] = useState('overview');
+  const [autoRotate, setAutoRotate] = useState(true);
   const [viewCommand, setViewCommand] = useState({ type: null, delta: 0, nonce: 0 });
   const [webglReady, setWebglReady] = useState(() => detectWebGLSupport());
   const [reducedMotion, setReducedMotion] = useState(() => {
@@ -266,6 +269,15 @@ export default function HostelWingExplorer({
                 <button
                   type="button"
                   className="od-btn od-btn--xs od-btn--ghost"
+                  aria-label={autoRotate ? 'Pause 3D rotation' : 'Resume 3D rotation'}
+                  title={autoRotate ? 'Pause slow orbit' : 'Resume slow orbit'}
+                  onClick={() => setAutoRotate((r) => !r)}
+                >
+                  {autoRotate ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
+                  className="od-btn od-btn--xs od-btn--ghost"
                   aria-label="Reset 3D camera"
                   onClick={handleResetView}
                 >
@@ -300,6 +312,7 @@ export default function HostelWingExplorer({
               onFocusPresetChange={setFocusPreset}
               viewCommand={viewCommand}
               onSelectRoom={onSelectRoom}
+              autoRotate={autoRotate && !reducedMotion}
             />
           </Suspense>
         </WebGLErrorBoundary>
