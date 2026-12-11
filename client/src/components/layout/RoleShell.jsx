@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ShieldAlert, ArrowRight } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import AppShell from '@/components/layout/AppShell';
 import { Card, CardBody } from '@/components/ui/Card';
-import Badge from '@/components/ui/Badge';
-import Spinner from '@/components/ui/Spinner';
+import { ShutterLoader } from '@/components/motion';
 import { ROLE_REDIRECTS } from '@/lib/constants';
 
 /**
- * RoleShell wraps role workspaces inside the responsive AppShell.
+ * RoleShell wraps role workspaces inside the unified topbar AppShell.
  * Enforces allowedRole for live authenticated sessions while preserving
  * explicit Demo Mode when unauthenticated or using a demo persona.
  */
@@ -22,12 +20,9 @@ export default function RoleShell({ allowedRole = 'student', children }) {
 
   if (loading && !user) {
     return (
-      <AppShell variant="sidebar" role={primaryRole} isDemoMode={false} darkSidebar={primaryRole === 'guard'}>
-        <div
-          className="od-workspace-pad"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '50vh' }}
-        >
-          <Spinner size="lg" />
+      <AppShell portalMode role={primaryRole} isDemoMode={false}>
+        <div className="od-workspace-pad" style={{ maxWidth: '520px', marginInline: 'auto', paddingTop: 'var(--space-12)' }}>
+          <ShutterLoader label="Restoring campus session…" rows={3} />
         </div>
       </AppShell>
     );
@@ -40,25 +35,18 @@ export default function RoleShell({ allowedRole = 'student', children }) {
       const homeHref = ROLE_REDIRECTS[user.role] ?? '/';
       return (
         <AppShell
-          variant="sidebar"
+          portalMode
           role={user.role}
           user={user}
           onLogout={logout}
           isDemoMode={false}
-          darkSidebar={user.role === 'guard'}
         >
           <div className="od-workspace-pad" style={{ maxWidth: '620px', marginInline: 'auto' }}>
             <Card>
               <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', alignItems: 'flex-start' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                  <Badge variant="danger" size="sm">
-                    <ShieldAlert size={13} aria-hidden="true" />
-                    Access Restricted
-                  </Badge>
-                  <Badge variant="neutral" size="sm">
-                    Role: {user.role.replace('_', ' ')}
-                  </Badge>
-                </div>
+                <span style={{ fontSize: 'var(--text-body-sm)', fontWeight: 600, color: 'var(--state-danger-fg)' }}>
+                  Access Restricted · {user.role.replace('_', ' ')}
+                </span>
 
                 <div>
                   <h1 className="od-heading-lg">This workspace requires {allowedList.map((r) => r.replace('_', ' ')).join(' or ')} access.</h1>
@@ -70,7 +58,6 @@ export default function RoleShell({ allowedRole = 'student', children }) {
                 <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
                   <Link to={homeHref} className="od-btn od-btn--primary od-btn--md">
                     Go to Your Workspace
-                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                   <Link to="/" className="od-btn od-btn--secondary od-btn--md">
                     Campus Overview
@@ -85,12 +72,11 @@ export default function RoleShell({ allowedRole = 'student', children }) {
 
     return (
       <AppShell
-        variant="sidebar"
+        portalMode
         role={user.role}
         user={user}
         onLogout={logout}
         isDemoMode={false}
-        darkSidebar={primaryRole === 'guard'}
       >
         {children}
       </AppShell>
@@ -99,12 +85,11 @@ export default function RoleShell({ allowedRole = 'student', children }) {
 
   return (
     <AppShell
-      variant="sidebar"
+      portalMode
       role={primaryRole}
       user={user}
       onLogout={user ? logout : undefined}
       isDemoMode={isDemoMode}
-      darkSidebar={primaryRole === 'guard'}
     >
       {children}
     </AppShell>
