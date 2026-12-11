@@ -7,7 +7,7 @@
 
 ## 1. Visual References & Anti-Generic Principles
 
-- **References Researched:** Contemporary architectural monograph & luxury PropTech portals (Aman/Kengo Kuma material restraint paired with civic-ledger precision), editorial typography (`Instrument Serif` + `Plus Jakarta Sans` + `JetBrains Mono`), 1px ruled broadsheet grids, and interactive WebGL architectural visualization.
+- **References Researched:** Contemporary architectural monograph & luxury PropTech portals paired with civic-ledger precision, editorial typography (`Bricolage Grotesque` + `Geist` + `Geist Mono`), 1px ruled broadsheet grids, and interactive WebGL architectural visualization.
 - **Explicitly Avoided (Anti-Generic Rules):**
   - No purple-blue gradient blobs, neon cyberpunk glow, or floating 3D claymorphic shapes.
   - No uniform 3-column icon-card bento grids or buzzword-stuffed centered hero templates.
@@ -20,9 +20,9 @@
 
 ### 2.1 Font Families
 Load via Google Fonts in `client/index.html` with `display=swap`:
-- `--font-display`: `'Instrument Serif', Georgia, serif` — Editorial hero statements, architectural section headers.
-- `--font-sans`: `'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` — Primary UI, navigation, forms, tables, and prose.
-- `--font-mono`: `'JetBrains Mono', ui-monospace, SFMono-Regular, monospace` — Bed/Room codes (`B-204-A`), QR pass JTIs, countdown timers, Razorpay/dues amounts, and timestamps (`font-variant-numeric: tabular-nums`).
+- `--font-display`: `'Bricolage Grotesque', 'Geist', -apple-system, sans-serif` — Editorial hero statements, architectural section headers, portal titles.
+- `--font-sans`: `'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` — Primary UI, navigation, forms, tables, and prose.
+- `--font-mono`: `'Geist Mono', ui-monospace, SFMono-Regular, monospace` — Bed/Room codes (`B-204-A`), QR pass JTIs, countdown timers, Razorpay/dues amounts, and timestamps (`font-variant-numeric: tabular-nums`).
 
 ### 2.2 Type Scale
 | Token | Size / Line-Height | Weight | Tracking | Usage |

@@ -1,0 +1,61 @@
+================================================================================
+OPENDOOR FRONTEND — DAILY SESSION LOG
+================================================================================
+Date    : 2026-12-11
+Domain  : frontend
+Feature : architecture
+Task    : frontend_redesign_and_unified_shell
+================================================================================
+
+[ SUMMARY OF CHANGES ]
+1. Palette & Typography System:
+   - Shifted light surfaces to Sand Beige (#F3ECE0 / #FBF8F2), primary brand to
+     Forest Green (#114B38 / #34D399 on dark), and accents to restrained Electric
+     Purple (#A855F7 on dark, #6D28D9 on sand) while retaining Obsidian (#0B0E11)
+     dark stages.
+   - Replaced Instrument Serif + Plus Jakarta Sans + JetBrains Mono with
+     Bricolage Grotesque (display), Geist (body/UI), and Geist Mono (codes/timers).
+
+2. Motion & Smooth Scroll (framer-motion + lenis):
+   - Added DoorPrimitives.jsx (DoubleDoorEntrance, MaskedLineReveal, ScrubMaskedLine,
+     ScrubReveal, ScrollDoorBand, DoorSwingPanel, DoorRoute, ShutterLoader).
+   - Wired Lenis inertial smooth scrolling in App.jsx and replaced CPU clip-path
+     animations with GPU-composited transform + opacity.
+   - Removed sticky topbar backdrop-filter blur to eliminate scroll frame drops.
+
+3. Boundary-Free 3D Hero & Typographic Landing Directory:
+   - Made HostelWing3D.jsx canvas transparent (removed background color, fog,
+     border, and HUD bars) so the 3D building floats directly over the hero shade.
+   - Added pause-on-hover/drag slow turntable rotation and IntersectionObserver
+     off-screen pausing with DPR capped at [1, 1.5].
+   - Collapsed the lower landing sections into a single full-width typographic
+     doorway directory ("Choose your door.") without card grids or filler copy.
+
+4. Unified 3-Zone Topbar Shell & Portal Cleanups:
+   - Replaced the 256px icon-heavy left sidebar in AppShell.jsx / RoleShell.jsx
+     with a unified 3-zone topbar (Brand + Role/Demo Switcher | Pill Nav | User).
+   - Unified GuardScannerPage.jsx onto the Sand Beige workspace with monochrome
+     controls, reserving color strictly for ALLOW / DENY gate verdicts.
+   - Simplified StudentBedsPage.jsx by unboxing wing/floor filters into an open
+     horizontal sub-bar and stripping decorative icons and redundant drawer copy.
+
+[ WHY BEHIND THE CHANGE ]
+- Generic SaaS/AI-template patterns (icon-heavy 256px sidebars, uppercase tracked
+  kickers everywhere, 4-column step grids, and rainbow status pills on the Guard
+  scanner) diluted visual craft and operational clarity.
+- Replacing them with Bricolage Grotesque + Geist, a unified 3-zone topbar,
+  monochrome Guard restraint, and GPU-composited door/scroll motion gives
+  Opendoor an original, calm, and high-throughput campus interface.
+
+[ WHY NOT THE ALTERNATIVE(S) ]
+- Keeping the 256px left sidebar: rejected because it wasted horizontal room on
+  the bed grid and created a visual split between the landing page and portals.
+- Keeping clip-path + useSpring double-damping + backdrop-filter blur: rejected
+  because it caused scroll jank alongside the WebGL canvas.
+- Using decorative dot-grids/blobs: rejected as generic AI-slop; clean multi-stop
+  Forest/Obsidian/Sand shading with restrained Electric Purple garnish was chosen.
+
+[ VERIFICATION ]
+- npm --prefix client run build: passed (2778 modules, exit code 0).
+- Commits: f4f8a20, 054b155, 1b7cddd, fa4048c, 77ca554.
+================================================================================
