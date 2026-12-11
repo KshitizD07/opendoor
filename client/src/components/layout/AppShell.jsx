@@ -106,8 +106,8 @@ export default function AppShell({
           style={
             darkTopbar
               ? {
-                  backgroundColor: 'rgba(11, 14, 17, 0.94)',
-                  borderBottomColor: 'var(--border-dark-hairline)',
+                  backgroundColor: 'rgba(13, 32, 26, 0.86)',
+                  borderBottomColor: 'rgba(168, 85, 247, 0.22)',
                 }
               : undefined
           }
@@ -143,15 +143,14 @@ export default function AppShell({
                     key={item.href}
                     to={item.href}
                     className={cn('od-topbar-link', active && 'od-topbar-link--active')}
-                    style={
-                      darkTopbar
-                        ? {
-                            color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
-                            borderBottomColor: active ? 'var(--brand-purple)' : 'transparent',
-                          }
-                        : undefined
-                    }
                   >
+                    {active && (
+                      <motion.span
+                        layoutId="od-nav-pill"
+                        className="od-topbar-pill-bg"
+                        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      />
+                    )}
                     {item.label}
                   </Link>
                 );
@@ -163,20 +162,10 @@ export default function AppShell({
                     style={{
                       width: '1px',
                       height: '16px',
-                      backgroundColor: darkTopbar ? 'var(--border-dark-hairline)' : 'var(--border-hairline)',
-                      marginInline: 'var(--space-2)',
+                      backgroundColor: darkTopbar ? 'rgba(245, 240, 230, 0.16)' : 'var(--border-hairline)',
+                      marginInline: '4px',
                     }}
                   />
-                  <span
-                    className="od-label-caps"
-                    style={{
-                      fontSize: '10px',
-                      color: darkTopbar ? 'var(--text-inverse-muted)' : 'var(--text-muted)',
-                      marginRight: 'var(--space-1)',
-                    }}
-                  >
-                    Staff
-                  </span>
                   {visibleStaffNav.map((item) => {
                     const active = isLinkActive(item.href);
                     return (
@@ -184,15 +173,14 @@ export default function AppShell({
                         key={item.href}
                         to={item.href}
                         className={cn('od-topbar-link', active && 'od-topbar-link--active')}
-                        style={
-                          darkTopbar
-                            ? {
-                                color: active ? 'var(--brand-purple-hover)' : 'var(--text-inverse-muted)',
-                                borderBottomColor: active ? 'var(--brand-purple)' : 'transparent',
-                              }
-                            : undefined
-                        }
                       >
+                        {active && (
+                          <motion.span
+                            layoutId="od-nav-pill"
+                            className="od-topbar-pill-bg"
+                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                          />
+                        )}
                         {item.label}
                       </Link>
                     );

@@ -12,11 +12,13 @@ import {
   ArrowDownLeft,
 } from 'lucide-react';
 import RoleShell from '@/components/layout/RoleShell';
+import PageHeader from '@/components/layout/PageHeader';
+import { Card, CardBody, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import StatusBadge from '@/components/shared/StatusBadge';
 import { AnimatePresence } from 'framer-motion';
-import { DoorSwingPanel, ThresholdReveal } from '@/components/motion';
+import { DoorSwingPanel, ShutterLoader } from '@/components/motion';
 import useAuth from '@/hooks/useAuth';
 import useSocket from '@/hooks/useSocket';
 import { useToast } from '@/context/ToastContext';
@@ -436,38 +438,19 @@ export default function GuardScannerPage() {
 
   return (
     <RoleShell allowedRole="guard">
-      <div className="od-guard-hud">
-        {/* ── HUD Header ───────────────────────────────────────────────────── */}
-        <ThresholdReveal mode="mount" direction="left" duration={0.36}>
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 'var(--space-4)',
-              paddingBottom: 'var(--space-5)',
-              marginBottom: 'var(--space-6)',
-              borderBottom: '1px solid var(--border-dark-hairline)',
-            }}
-          >
-            <div>
-              <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
-                Main Gate Security Terminal · {activeDeviceId}
-              </p>
-              <h1 className="od-heading-xl" style={{ color: 'var(--text-inverse)' }}>
-                Guard QR Scanner &amp; Roll Lookup HUD
-              </h1>
-            </div>
-
+      <PageHeader
+        kicker={`Main Gate Security Terminal · ${activeDeviceId}`}
+        title="Guard QR Scanner & Roll Lookup"
+        subtitle="Cryptographic GatePass validation, offline batch sync, dead-phone roll lookup, and audited manual overrides."
+        action={
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
             <label htmlFor="guard-device-id" className="od-sr-only">
               Terminal Device ID
             </label>
             <input
               id="guard-device-id"
-              className="od-guard-input"
-              style={{ width: '160px', paddingBlock: '5px', fontSize: '12px' }}
+              className="od-input od-input--mono"
+              style={{ width: '160px', minHeight: '34px', paddingBlock: '4px', fontSize: '12px' }}
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}
               onBlur={() => {
@@ -497,47 +480,20 @@ export default function GuardScannerPage() {
               </Button>
             )}
           </div>
-        </div>
-        </ThresholdReveal>
+        }
+      />
 
+      <div className="od-workspace-pad">
         {/* ── Main Scanner + Dead-Phone Lookup Grid ────────────────────────── */}
         <div className="od-dashboard-split">
           {/* Left: QR Verification & Verdict */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-            <section className="od-guard-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', flexWrap: 'wrap', gap: '8px' }}>
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant={direction === 'exit' ? 'purple' : 'secondary'}
-                    onClick={() => setDirection('exit')}
-                  >
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                    EXIT
-                  </Button>
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant={direction === 'entry' ? 'purple' : 'secondary'}
-                    onClick={() => setDirection('entry')}
-                  >
-                    <ArrowDownLeft size={13} aria-hidden="true" />
-                    ENTRY
-                  </Button>
-                  <select
-                    aria-label="Gate checkpoint"
-                    value={gateName}
-                    onChange={(e) => setGateName(e.target.value)}
-                    className="od-guard-input"
-                    style={{ width: 'auto', paddingBlock: '4px', fontSize: '12px' }}
-                  >
-                    <option value="Main North Gate">Main North Gate</option>
-                    <option value="South Pedestrian Gate">South Pedestrian Gate</option>
-                    <option value="Hostel Block Gate">Hostel Block Gate</option>
-                  </select>
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>QR Gate Verification</CardTitle>
+                  <CardDescription>Select EXIT or ENTRY direction and scan a signed JWT or qr_jti.</CardDescription>
                 </div>
-
                 {!isLive && (
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     <button
@@ -563,32 +519,66 @@ export default function GuardScannerPage() {
                     </button>
                   </div>
                 )}
-              </div>
+              </CardHeader>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  runVerification(scanInput);
-                }}
-                style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}
-              >
-                <label htmlFor="guard-qr-input" className="od-sr-only">
-                  QR payload or JTI
-                </label>
-                <input
-                  id="guard-qr-input"
-                  className="od-guard-input"
-                  style={{ flex: '1 1 220px' }}
-                  value={scanInput}
-                  onChange={(e) => setScanInput(e.target.value)}
-                  placeholder="Paste signed QR JWT or qr_jti..."
-                />
-                <Button type="submit" variant="primary" size="md">
-                  <ScanLine size={16} aria-hidden="true" />
-                  Verify {direction.toUpperCase()}
-                </Button>
-              </form>
-            </section>
+              <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={direction === 'exit' ? 'purple' : 'secondary'}
+                    onClick={() => setDirection('exit')}
+                  >
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                    EXIT
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={direction === 'entry' ? 'purple' : 'secondary'}
+                    onClick={() => setDirection('entry')}
+                  >
+                    <ArrowDownLeft size={13} aria-hidden="true" />
+                    ENTRY
+                  </Button>
+                  <select
+                    aria-label="Gate checkpoint"
+                    value={gateName}
+                    onChange={(e) => setGateName(e.target.value)}
+                    className="od-select"
+                    style={{ width: 'auto', minHeight: '32px', paddingBlock: '4px', fontSize: '12px' }}
+                  >
+                    <option value="Main North Gate">Main North Gate</option>
+                    <option value="South Pedestrian Gate">South Pedestrian Gate</option>
+                    <option value="Hostel Block Gate">Hostel Block Gate</option>
+                  </select>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    runVerification(scanInput);
+                  }}
+                  style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}
+                >
+                  <label htmlFor="guard-qr-input" className="od-sr-only">
+                    QR payload or JTI
+                  </label>
+                  <input
+                    id="guard-qr-input"
+                    className="od-input od-input--mono"
+                    style={{ flex: '1 1 220px' }}
+                    value={scanInput}
+                    onChange={(e) => setScanInput(e.target.value)}
+                    placeholder="Paste signed QR JWT or qr_jti..."
+                  />
+                  <Button type="submit" variant="primary" size="md">
+                    <ScanLine size={16} aria-hidden="true" />
+                    Verify {direction.toUpperCase()}
+                  </Button>
+                </form>
+              </CardBody>
+            </Card>
 
             {/* Huge High-Contrast Verdict Banner */}
             <AnimatePresence mode="wait">
@@ -658,13 +648,16 @@ export default function GuardScannerPage() {
             </AnimatePresence>
 
             {/* Recent Scan Log */}
-            <section className="od-guard-panel">
-              <p className="od-label-caps" style={{ color: 'var(--text-inverse-muted)', marginBottom: 'var(--space-3)' }}>
-                Live Terminal Scan Ledger
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Live Terminal Scan Ledger</CardTitle>
+                  <CardDescription>Recent verifications and offline queue flushes on {activeDeviceId}.</CardDescription>
+                </div>
+              </CardHeader>
+              <CardBody style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {scanHistory.length === 0 ? (
-                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
+                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
                     No scans recorded on this terminal yet.
                   </p>
                 ) : (
@@ -679,16 +672,16 @@ export default function GuardScannerPage() {
                         gap: '8px',
                         padding: '10px 12px',
                         borderRadius: 'var(--radius-sm)',
-                        backgroundColor: 'var(--bg-stage)',
-                        border: '1px solid var(--border-dark-hairline)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-hairline)',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                        <span className="od-mono" style={{ fontSize: '12px', color: 'var(--text-inverse-muted)' }}>
+                        <span className="od-mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                           {item.time}
                         </span>
                         <span style={{ fontWeight: 600 }}>{item.student}</span>
-                        <span className="od-mono" style={{ fontSize: '12px', color: 'var(--text-inverse-muted)' }}>
+                        <span className="od-mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                           {item.detail}
                         </span>
                       </div>
@@ -698,146 +691,148 @@ export default function GuardScannerPage() {
                     </div>
                   ))
                 )}
-              </div>
-            </section>
+              </CardBody>
+            </Card>
           </div>
 
           {/* Right: Dead-Phone Roll Lookup & Audited Manual Override */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-            <section className="od-guard-panel" style={{ height: 'fit-content' }}>
-              <div style={{ marginBottom: 'var(--space-4)' }}>
-                <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
-                  Dead-Phone Fallback
-                </p>
-                <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
-                  Roll Number &amp; Room Lookup
-                </h2>
-                <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '4px' }}>
-                  Verify active GatePass status when a student device is out of battery.
-                </p>
-              </div>
-
-              <form onSubmit={handleLiveLookup} style={{ display: 'flex', gap: '8px', marginBottom: 'var(--space-4)' }}>
-                <label htmlFor="roll-lookup-input" className="od-sr-only">
-                  Search roll number
-                </label>
-                <input
-                  id="roll-lookup-input"
-                  className="od-guard-input"
-                  value={rollQuery}
-                  onChange={(e) => setRollQuery(e.target.value)}
-                  placeholder="Enter Roll (e.g. 2026CS0412)"
-                />
-                {isLive && (
-                  <Button type="submit" size="sm" variant="purple" loading={lookupLoading}>
-                    <Search size={14} aria-hidden="true" />
-                    Lookup
-                  </Button>
-                )}
-              </form>
-
-              {isLive ? (
-                lookupResult ? (
-                  <div
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--bg-stage)',
-                      border: '1px solid var(--border-dark-hairline)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <span style={{ fontWeight: 700 }}>{lookupResult.student.fullName}</span>
-                      <StatusBadge status={lookupResult.student.status} />
-                    </div>
-                    <p className="od-mono" style={{ fontSize: '12px', color: 'var(--brand-purple-hover)' }}>
-                      {lookupResult.student.rollNumber} · {lookupResult.student.hostelName || 'Hostel'} · {lookupResult.student.bedCode || 'No Bed'}
-                    </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {(lookupResult.gatepasses ?? []).slice(0, 3).map((g) => (
-                        <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                          <span className="od-mono" style={{ color: 'var(--text-inverse-muted)' }}>{g.reason}</span>
-                          <StatusBadge status={g.status} />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                    Enter a roll number and click Lookup to query live student records.
+            <Card>
+              <CardHeader>
+                <div>
+                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '4px' }}>
+                    Dead-Phone Fallback
                   </p>
-                )
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                  {filteredDirectory.map((student) => (
+                  <CardTitle>Roll Number &amp; Room Lookup</CardTitle>
+                  <CardDescription>Verify active GatePass status when a student device is out of battery.</CardDescription>
+                </div>
+              </CardHeader>
+
+              <CardBody>
+                <form onSubmit={handleLiveLookup} style={{ display: 'flex', gap: '8px', marginBottom: 'var(--space-4)' }}>
+                  <label htmlFor="roll-lookup-input" className="od-sr-only">
+                    Search roll number
+                  </label>
+                  <input
+                    id="roll-lookup-input"
+                    className="od-input od-input--mono"
+                    value={rollQuery}
+                    onChange={(e) => setRollQuery(e.target.value)}
+                    placeholder="Enter Roll (e.g. 2026CS0412)"
+                  />
+                  {isLive && (
+                    <Button type="submit" size="sm" variant="purple" loading={lookupLoading}>
+                      <Search size={14} aria-hidden="true" />
+                      Lookup
+                    </Button>
+                  )}
+                </form>
+
+                {lookupLoading ? (
+                  <ShutterLoader label="Looking up student roll record…" rows={2} />
+                ) : isLive ? (
+                  lookupResult ? (
                     <div
-                      key={student.rollNumber}
                       style={{
                         padding: '12px 14px',
                         borderRadius: 'var(--radius-sm)',
-                        backgroundColor: 'var(--bg-stage)',
-                        border: '1px solid var(--border-dark-hairline)',
+                        backgroundColor: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-hairline)',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '6px',
+                        gap: '8px',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontWeight: 700 }}>{student.studentName}</span>
-                        <StatusBadge status={student.passStatus} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontWeight: 700 }}>{lookupResult.student.fullName}</span>
+                        <StatusBadge status={lookupResult.student.status} />
                       </div>
-                      <div className="od-mono" style={{ fontSize: '12px', color: 'var(--text-inverse)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-                        <span>{student.rollNumber} · {student.hostelRoom}</span>
-                        <span>{student.activePassId}</span>
-                      </div>
-                      <div style={{ fontSize: '12px', color: 'var(--text-inverse-muted)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-                        <span>State: <strong style={{ color: 'var(--text-inverse)' }}>{student.campusState}</strong></span>
-                        <span className="od-mono">Curfew: {student.curfew}</span>
+                      <p className="od-mono" style={{ fontSize: '12px', color: 'var(--brand-purple-deep)' }}>
+                        {lookupResult.student.rollNumber} · {lookupResult.student.hostelName || 'Hostel'} · {lookupResult.student.bedCode || 'No Bed'}
+                      </p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        {(lookupResult.gatepasses ?? []).slice(0, 3).map((g) => (
+                          <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                            <span className="od-mono" style={{ color: 'var(--text-secondary)' }}>{g.reason}</span>
+                            <StatusBadge status={g.status} />
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
+                  ) : (
+                    <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                      Enter a roll number and click Lookup to query live student records.
+                    </p>
+                  )
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                    {filteredDirectory.map((student) => (
+                      <div
+                        key={student.rollNumber}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-subtle)',
+                          border: '1px solid var(--border-hairline)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 700 }}>{student.studentName}</span>
+                          <StatusBadge status={student.passStatus} />
+                        </div>
+                        <div className="od-mono" style={{ fontSize: '12px', color: 'var(--text-primary)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                          <span>{student.rollNumber} · {student.hostelRoom}</span>
+                          <span>{student.activePassId}</span>
+                        </div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                          <span>State: <strong style={{ color: 'var(--text-primary)' }}>{student.campusState}</strong></span>
+                          <span className="od-mono">Curfew: {student.curfew}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardBody>
+            </Card>
 
             {/* Manual Override Form */}
-            <section className="od-guard-panel">
-              <div style={{ marginBottom: 'var(--space-3)' }}>
-                <p className="od-label-caps" style={{ color: 'var(--state-warning-dark-fg)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <ShieldAlert size={13} aria-hidden="true" />
-                  Audited Manual Override
-                </p>
-                <h3 className="od-heading-md" style={{ color: 'var(--text-inverse)' }}>
-                  Manual Gate Entry / Exit
-                </h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
-                  Writes an immutable audit row and alerts the hostel warden.
-                </p>
-              </div>
+            <Card>
+              <CardHeader>
+                <div>
+                  <p className="od-label-caps" style={{ color: 'var(--state-warning-fg)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <ShieldAlert size={13} aria-hidden="true" />
+                    Audited Manual Override
+                  </p>
+                  <CardTitle>Manual Gate Entry / Exit</CardTitle>
+                  <CardDescription>Writes an immutable audit row and alerts the hostel warden.</CardDescription>
+                </div>
+              </CardHeader>
 
-              <form onSubmit={handleManualOverride} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                <input
-                  className="od-guard-input"
-                  value={manualRoll}
-                  onChange={(e) => setManualRoll(e.target.value)}
-                  placeholder="Student Roll Number (e.g. 2026CS0412)"
-                  aria-label="Student Roll Number for manual entry"
-                />
-                <input
-                  className="od-guard-input"
-                  value={manualReason}
-                  onChange={(e) => setManualReason(e.target.value)}
-                  placeholder="Mandatory reason (e.g. Phone dead; verified physical ID)"
-                  aria-label="Manual override reason"
-                />
-                <Button type="submit" variant="purple" size="sm" loading={manualBusy}>
-                  Record Manual {direction.toUpperCase()}
-                </Button>
-              </form>
-            </section>
+              <CardBody>
+                <form onSubmit={handleManualOverride} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                  <input
+                    className="od-input od-input--mono"
+                    value={manualRoll}
+                    onChange={(e) => setManualRoll(e.target.value)}
+                    placeholder="Student Roll Number (e.g. 2026CS0412)"
+                    aria-label="Student Roll Number for manual entry"
+                  />
+                  <input
+                    className="od-input"
+                    value={manualReason}
+                    onChange={(e) => setManualReason(e.target.value)}
+                    placeholder="Mandatory reason (e.g. Phone dead; verified physical ID)"
+                    aria-label="Manual override reason"
+                  />
+                  <Button type="submit" variant="purple" size="sm" loading={manualBusy}>
+                    Record Manual {direction.toUpperCase()}
+                  </Button>
+                </form>
+              </CardBody>
+            </Card>
           </div>
         </div>
       </div>
