@@ -1,98 +1,41 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BedDouble,
-  ShieldCheck,
-  ScanLine,
-  Building2,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
-import Badge from '@/components/ui/Badge';
 import Logo from '@/components/ui/Logo';
 import {
   DoubleDoorEntrance,
+  MaskedLineReveal,
+  ScrubReveal,
   ThresholdReveal,
-  DoorStagger,
-  DoorStaggerItem,
+  ScrollDoorBand,
   ShutterLoader,
 } from '@/components/motion';
 import HostelWingExplorer from '@/components/three/HostelWingExplorer';
 import { api } from '@/lib/api';
 import { API } from '@/lib/constants';
-import { HOSTEL_BLOCKS, resolveWingRooms } from '@/lib/demoData';
+import { HOSTEL_BLOCKS } from '@/lib/demoData';
 
-const WORKFLOW_STEPS = [
+const DOOR_DIRECTORY = [
   {
-    code: '01 / BED HOLD',
-    title: 'Concurrency-safe 10m lock',
-    detail:
-      'Students reserve an open bed cell. Partial unique indexes enforce an exclusive 10-minute soft_locked hold during payment.',
-    transition: 'available -> soft_locked (10:00)',
-  },
-  {
-    code: '02 / CHECK-IN',
-    title: 'Physical warden verification',
-    detail:
-      'After Razorpay confirmation, wardens verify physical occupancy at the hostel desk before marking the room assigned.',
-    transition: 'pending_assignment -> assigned',
-  },
-  {
-    code: '03 / GATEPASS',
-    title: 'Signed offline-ready QR pass',
-    detail:
-      'Students submit curfew destinations. Approved passes mint a cryptographic JWT carrying qr_jti and curfew expiry.',
-    transition: 'pending -> approved -> active',
-  },
-  {
-    code: '04 / GATE SCAN',
-    title: 'Anti-replay guard terminal',
-    detail:
-      'Guards scan passes in a high-contrast dark HUD with dead-phone roll lookup and queued offline batch sync.',
-    transition: 'ALLOW EXIT / DENY REPLAY',
-  },
-];
-
-const ROLE_PORTAL_DEFS = [
-  {
-    id: 'student',
-    code: 'PORTAL 01 · STUDENT',
-    title: 'Student Residential Dashboard',
-    description:
-      'Inspect room allocation, track active GatePass countdowns, and review itemized semester fee receipts.',
+    title: 'Resident Dashboard',
+    description: 'Room assignment, active passes, and semester fee receipts in one view.',
     href: '/student/dashboard',
-    cta: 'Open Student Dashboard',
-    icon: Building2,
   },
   {
-    id: 'beds',
-    code: 'PORTAL 02 · ALLOCATION',
-    title: 'Interactive Bed & Room Grid',
-    description:
-      'Filter across campus wings by floor. Inspect bed status cells and trigger live 10-minute soft locks.',
+    title: 'Bed & Room Grid',
+    description: 'Browse wing availability across floors and hold a bed for ten minutes.',
     href: '/student/beds',
-    cta: 'Open Bed & Room Grid',
-    icon: BedDouble,
   },
   {
-    id: 'warden',
-    code: 'PORTAL 03 · WARDEN',
-    title: 'Warden Operations Desk',
-    description:
-      'Review pending GatePass requests with curfew edits, resolve overdue late-return alerts, and confirm physical check-ins.',
+    title: 'Warden Desk',
+    description: 'Review leave requests, adjust curfew times, and confirm physical check-ins.',
     href: '/warden/dashboard',
-    cta: 'Open Warden Operations',
-    icon: ShieldCheck,
   },
   {
-    id: 'guard',
-    code: 'PORTAL 04 · SECURITY',
-    title: 'Guard Gate Scanner HUD',
-    description:
-      'High-contrast obsidian terminal built for night gates: instant ALLOW / DENY verdicts, anti-replay checks, and roll lookup.',
+    title: 'Gate Scanner',
+    description: 'Verify QR passes at the main gate with roll lookup and offline logging.',
     href: '/guard/scanner',
-    cta: 'Open Guard Scanner',
-    icon: ScanLine,
   },
 ];
 
@@ -133,7 +76,6 @@ export default function LandingPage() {
   const [wings, setWings] = useState(HOSTEL_BLOCKS);
   const [selectedWingId, setSelectedWingId] = useState(HOSTEL_BLOCKS[0].id);
   const [selectedRoomId, setSelectedRoomId] = useState('B-204');
-  const [telemetrySource, setTelemetrySource] = useState('showcase');
   const [telemetryLoading, setTelemetryLoading] = useState(true);
 
   useEffect(() => {
@@ -154,7 +96,6 @@ export default function LandingPage() {
           return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
         });
         setWings(mapped);
-        setTelemetrySource('live');
         setSelectedWingId((prev) => {
           const match = mapped.find((w) => w.id === prev || w.modelKey === prev);
           return match ? match.id : mapped[0].id;
@@ -172,35 +113,6 @@ export default function LandingPage() {
   }, []);
 
   const activeWing = wings.find((w) => w.id === selectedWingId) ?? wings[0];
-  const occupancyPct = activeWing.capacity > 0
-    ? Math.round((activeWing.occupied / activeWing.capacity) * 100)
-    : 0;
-
-  const totalAvailable = wings.reduce(
-    (sum, w) => sum + Number(w.available ?? Math.max(0, (w.capacity ?? 0) - (w.occupied ?? 0))),
-    0
-  );
-  const totalOccupied = wings.reduce((sum, w) => sum + Number(w.occupied ?? 0), 0);
-  const isLiveTelemetry = telemetrySource === 'live';
-
-  const portalMetrics = {
-    student: isLiveTelemetry ? 'Live Portal · Auth Required' : 'Showcase · Sample Student Ledger',
-    beds: isLiveTelemetry
-      ? `${totalAvailable} Open Beds · ${wings.length} Wings Live`
-      : 'Showcase · Sample Wing Grid',
-    warden: isLiveTelemetry
-      ? `${totalOccupied} Active Occupants · ${wings.length} Wings`
-      : 'Showcase · Sample Pass Queue',
-    guard: isLiveTelemetry ? 'API Online · Anti-Replay Active' : 'Showcase · Offline Batch Demo',
-  };
-
-  const handleSelectWing = (wingId) => {
-    setSelectedWingId(wingId);
-    const targetWing = wings.find((w) => w.id === wingId);
-    const wingRooms = resolveWingRooms(targetWing);
-    const preferred = wingRooms.find((r) => r.state === 'yours' || r.state === 'available') ?? wingRooms[0];
-    if (preferred) setSelectedRoomId(preferred.id);
-  };
 
   return (
     <AppShell
@@ -211,7 +123,7 @@ export default function LandingPage() {
           <Link to="/login" className="od-btn od-btn--ghost od-btn--sm">
             Sign In
           </Link>
-          <Link to="/student/beds" className="od-btn od-btn--purple od-btn--sm">
+          <Link to="/student/beds" className="od-btn od-btn--primary od-btn--sm">
             Explore Beds
           </Link>
         </>
@@ -221,19 +133,6 @@ export default function LandingPage() {
       <DoubleDoorEntrance>
         <section className="od-landing-hero od-landing-hero--stage">
           <div className="od-container">
-            <ThresholdReveal mode="mount" direction="left" delay={0.18} duration={0.55}>
-              <div className="od-edition-bar">
-                <Badge variant={isLiveTelemetry ? 'success' : 'purple'} dot size="md">
-                  {isLiveTelemetry
-                    ? `Live Campus Telemetry · ${wings.length} Wings Connected`
-                    : 'Showcase Preview · Offline Sample Data'}
-                </Badge>
-                <span className="od-label-caps" style={{ color: 'var(--text-inverse-muted)' }}>
-                  Forest, Sand &amp; Electric Precision · Campus Edition
-                </span>
-              </div>
-            </ThresholdReveal>
-
             {telemetryLoading && (
               <div style={{ marginBottom: 'var(--space-5)' }}>
                 <ShutterLoader dark label="Synchronizing live hostel wings…" rows={1} />
@@ -242,94 +141,83 @@ export default function LandingPage() {
 
             <div className="od-hero-grid">
               {/* Left Editorial Column on Shaded Stage */}
-              <ThresholdReveal mode="mount" direction="center" delay={0.22} duration={0.65}>
-                <div>
-                  <h1 className="od-display-xl" style={{ color: 'var(--text-inverse)' }}>
-                    Hostel allocation and gate verification, built with{' '}
-                    <span style={{ color: 'var(--brand-purple-hover)', fontStyle: 'italic' }}>
-                      architectural order.
+              <div>
+                <h1 className="od-display-xl" style={{ color: 'var(--text-inverse)' }}>
+                  <MaskedLineReveal mode="mount" delay={0.56} duration={0.76}>
+                    <span>Hostel allocation and</span>
+                  </MaskedLineReveal>
+                  <MaskedLineReveal mode="mount" delay={0.66} duration={0.76}>
+                    <span>
+                      gate verification, built with{' '}
+                      <span style={{ color: 'var(--brand-purple-hover)', fontStyle: 'italic' }}>
+                        order.
+                      </span>
                     </span>
-                  </h1>
+                  </MaskedLineReveal>
+                </h1>
 
+                <MaskedLineReveal mode="mount" delay={0.78} duration={0.72}>
                   <p className="od-hero-lead">
-                    Opendoor unifies bed booking, warden check-in verification, Razorpay dues
-                    reconciliation, and cryptographic QR gate passes into one auditable campus
-                    ledger—engineered for students, wardens, and main-gate security teams.
+                    Bed booking, warden check-ins, fee reconciliation, and cryptographic QR gate passes in one auditable campus ledger.
                   </p>
+                </MaskedLineReveal>
 
+                <ThresholdReveal mode="mount" direction="center" delay={0.88} duration={0.58}>
                   <div className="od-hero-cta-row">
-                    <Link to="/student/beds" className="od-btn od-btn--purple od-btn--lg">
+                    <Link to="/student/beds" className="od-btn od-btn--primary od-btn--lg">
                       Explore Bed &amp; Room Grid
                       <ArrowRight size={16} aria-hidden="true" />
                     </Link>
-                    <Link to="/guard/scanner" className="od-btn od-btn--primary od-btn--lg">
-                      <ScanLine size={16} aria-hidden="true" />
-                      Launch Guard HUD
+                    <Link to="/guard/scanner" className="od-btn od-btn--secondary od-btn--lg">
+                      Guard Scanner
                     </Link>
-                    <Link to="/login" className="od-btn od-btn--secondary od-btn--lg">
+                    <Link to="/login" className="od-btn od-btn--ghost od-btn--lg" style={{ color: 'var(--text-inverse)' }}>
                       Sign In
                     </Link>
                   </div>
+                </ThresholdReveal>
 
-                  {/* 1px Ruled Telemetry Ledger Strip */}
+                {/* 1px Ruled Telemetry Ledger Strip */}
+                <ThresholdReveal mode="mount" direction="center" delay={0.96} duration={0.58}>
                   <div className="od-ledger-strip">
                     <div className="od-ledger-cell">
-                      <span className="od-label-caps">Allocation Engine</span>
+                      <span className="od-label-caps">Room Hold</span>
                       <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-primary-on-dark)' }}>
-                        10:00 TTL
+                        10 Minutes
                       </span>
                       <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                        Concurrency-safe bed soft lock
+                        Exclusive checkout lock
                       </span>
                     </div>
 
                     <div className="od-ledger-cell">
-                      <span className="od-label-caps">Gate Verification</span>
+                      <span className="od-label-caps">Gate Pass</span>
                       <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-purple-hover)' }}>
-                        JWT · Anti-Replay
+                        Signed QR
                       </span>
                       <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                        Offline-resilient guard scan log
+                        Works even offline
                       </span>
                     </div>
 
                     <div className="od-ledger-cell">
-                      <span className="od-label-caps">Hostel Standard Tariff</span>
+                      <span className="od-label-caps">Semester Fee</span>
                       <span className="od-ledger-value od-mono" style={{ color: 'var(--text-inverse)' }}>
                         ₹{activeWing.feePerSem.toLocaleString('en-IN')}
                       </span>
                       <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
-                        Per semester · {activeWing.code}
+                        {activeWing.code} standard room
                       </span>
                     </div>
                   </div>
-                </div>
-              </ThresholdReveal>
+                </ThresholdReveal>
+              </div>
 
-              {/* Right Unboxed Interactive 3D Campus & Digital GatePass Stage */}
-              <ThresholdReveal mode="mount" direction="right" delay={0.28} duration={0.68}>
+              {/* Right Floating Boundary-Free 3D Campus & GatePass */}
+              <ThresholdReveal mode="mount" direction="right" delay={0.72} duration={0.64}>
                 <div id="wing-preview-slot" className="od-stage-shell">
-                  <div className="od-stage-header">
-                    <div style={{ minWidth: 0 }}>
-                      <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
-                        {isLiveTelemetry ? 'Live Campus Wing & GatePass Stage' : 'Showcase Wing & GatePass Stage'}
-                      </p>
-                      <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
-                        {activeWing.name}
-                      </h2>
-                      <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)', marginTop: '2px' }}>
-                        Warden: {activeWing.warden} · Curfew <span className="od-mono">{activeWing.curfew}</span>
-                      </p>
-                    </div>
-                    <Badge variant={isLiveTelemetry ? 'success' : 'purple'} dot>
-                      {occupancyPct}% Full ({activeWing.occupied}/{activeWing.capacity})
-                    </Badge>
-                  </div>
-
                   <HostelWingExplorer
-                    wings={wings}
                     wing={activeWing}
-                    onSelectWing={handleSelectWing}
                     selectedRoom={selectedRoomId}
                     onSelectRoom={(room) => setSelectedRoomId(room.id)}
                     darkStage
@@ -341,101 +229,32 @@ export default function LandingPage() {
         </section>
       </DoubleDoorEntrance>
 
-      {/* ── Sand Beige Shaded Editorial Sections ──────────────────────────── */}
+      {/* ── Sand Beige Typographic Doorway Directory ──────────────────────── */}
       <div className="od-landing-editorial">
-        {/* ── 2. State Machine & Operational Ledger ─────────────────────────── */}
-        <section className="od-landing-section">
+        <section className="od-landing-section" style={{ paddingBlock: 'clamp(56px, 8vw, 112px)' }}>
           <div className="od-container">
-            <ThresholdReveal mode="scroll" direction="left">
-              <div className="od-section-head">
-                <div>
-                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '6px' }}>
-                    Deterministic Campus Lifecycle
-                  </p>
-                  <h2 className="od-display-lg">Four verified checkpoints from lock to gate exit.</h2>
-                </div>
-                <p style={{ fontSize: 'var(--text-body-md)', color: 'var(--text-secondary)', maxWidth: '40ch' }}>
-                  Every state transition leaves an auditable record across PostgreSQL and real-time campus terminals.
-                </p>
-              </div>
-            </ThresholdReveal>
-
-            <DoorStagger mode="scroll" className="od-flow-table">
-              {WORKFLOW_STEPS.map((step) => (
-                <DoorStaggerItem key={step.code} className="od-flow-step">
-                  <span className="od-mono od-label-caps" style={{ color: 'var(--brand-primary)' }}>
-                    {step.code}
-                  </span>
-                  <h3 className="od-heading-md">{step.title}</h3>
-                  <p style={{ fontSize: 'var(--text-body-md)', color: 'var(--text-secondary)', flex: 1 }}>
-                    {step.detail}
-                  </p>
-                  <span
-                    className="od-mono"
-                    style={{
-                      fontSize: 'var(--text-body-sm)',
-                      color: 'var(--brand-purple-deep)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {step.transition}
-                  </span>
-                </DoorStaggerItem>
-              ))}
-            </DoorStagger>
-          </div>
-        </section>
-
-        {/* ── 3. Open Role Portal Threshold Index (No Card Grid) ───────────── */}
-        <section className="od-landing-section">
-          <div className="od-container">
-            <ThresholdReveal mode="scroll" direction="left">
-              <div className="od-section-head">
-                <div>
-                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '6px' }}>
-                    Role-Scoped Workspaces
-                  </p>
-                  <h2 className="od-display-lg">Step into every operational workspace.</h2>
-                </div>
+            <ScrollDoorBand>
+              <div className="od-section-head" style={{ marginBottom: 'var(--space-6)' }}>
+                <h2 className="od-display-lg">Choose your door.</h2>
                 <Link to="/profile/settings" className="od-btn od-btn--secondary od-btn--sm">
-                  Account &amp; Profile Settings
+                  Profile Settings
                 </Link>
               </div>
-            </ThresholdReveal>
+            </ScrollDoorBand>
 
-            <DoorStagger mode="scroll" className="od-portal-index">
-              {ROLE_PORTAL_DEFS.map((portal) => {
-                const Icon = portal.icon;
-                return (
-                  <DoorStaggerItem key={portal.href} className="od-portal-row">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                      <Icon size={17} color="var(--brand-purple-deep)" aria-hidden="true" />
-                      <span className="od-mono od-label-caps" style={{ color: 'var(--brand-primary)' }}>
-                        {portal.code}
-                      </span>
+            <div className="od-door-directory">
+              {DOOR_DIRECTORY.map((door, idx) => (
+                <ScrubReveal key={door.href} index={idx} direction="left">
+                  <Link to={door.href} className="od-door-entry">
+                    <div className="od-door-entry-main">
+                      <span className="od-door-entry-title">{door.title}</span>
+                      <span className="od-door-entry-desc">{door.description}</span>
                     </div>
-
-                    <div>
-                      <h3 className="od-heading-md">{portal.title}</h3>
-                      <p style={{ marginTop: '2px', color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
-                        {portal.description}
-                      </p>
-                    </div>
-
-                    <span className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                      {portalMetrics[portal.id]}
-                    </span>
-
-                    <div>
-                      <Link to={portal.href} className="od-btn od-btn--secondary od-btn--sm">
-                        {portal.cta}
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </DoorStaggerItem>
-                );
-              })}
-            </DoorStagger>
+                    <span className="od-door-entry-arrow">ENTER →</span>
+                  </Link>
+                </ScrubReveal>
+              ))}
+            </div>
           </div>
         </section>
 

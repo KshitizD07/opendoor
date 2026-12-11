@@ -1,22 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  BedDouble,
-  Lock,
-  CheckCircle2,
-  Ban,
-  Clock,
-  ShieldCheck,
-  RefreshCw,
-  ArrowLeftRight,
-  LogOut,
-  PlusCircle,
-} from 'lucide-react';
 import RoleShell from '@/components/layout/RoleShell';
 import PageHeader from '@/components/layout/PageHeader';
 import { Card, CardBody, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
 import Input from '@/components/ui/Input';
 import StatusBadge from '@/components/shared/StatusBadge';
 import CountdownTimer from '@/components/shared/CountdownTimer';
@@ -509,21 +496,31 @@ export default function StudentBedsPage() {
   return (
     <RoleShell allowedRole={['student', 'warden']}>
       <PageHeader
-        kicker="Concurrency-Safe Allocation"
+        monochrome
+        kicker="Hostel Allocation"
         title="Bed & Room Grid"
         subtitle={
           currentRound
             ? `Active Round: ${currentRound.name} (${currentRound.type.replace('_', ' ')})`
-            : 'Select an available bed cell to initiate an exclusive 10-minute soft lock.'
+            : 'Select an open bed to hold it for 10 minutes during checkout.'
         }
         action={
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <Badge variant="success" dot>{stats.available} Available</Badge>
-            <Badge variant="warning" dot>{stats.locked} Soft Locked</Badge>
-            <Badge variant="neutral" dot>{stats.assigned} Occupied</Badge>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span
+              className="od-mono"
+              style={{
+                fontSize: '12px',
+                color: 'var(--text-secondary)',
+                padding: '6px 10px',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg-subtle)',
+              }}
+            >
+              {stats.available} Open · {stats.locked} Held · {stats.assigned} Occupied
+            </span>
             {isLive && (
               <Button size="xs" variant="secondary" onClick={loadLiveBootstrap} loading={loading}>
-                <RefreshCw size={12} aria-hidden="true" />
                 Sync
               </Button>
             )}
@@ -560,10 +557,12 @@ export default function StudentBedsPage() {
           </AlertBanner>
         )}
 
-        {/* ── Filter Controls ──────────────────────────────────────────────── */}
+        {/* ── Contextual Wing & Floor Sub-Bar ──────────────────────────────── */}
         <div className="od-bed-controls">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-            <span className="od-label-caps" style={{ marginRight: '4px' }}>Hostel Wing:</span>
+            <span style={{ fontSize: 'var(--text-body-sm)', fontWeight: 500, color: 'var(--text-secondary)', marginRight: '4px' }}>
+              Wing
+            </span>
             {hostels.map((wing) => {
               const active = wing.id === hostelId;
               return (
@@ -581,7 +580,9 @@ export default function StudentBedsPage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-            <span className="od-label-caps" style={{ marginRight: '4px' }}>Floor:</span>
+            <span style={{ fontSize: 'var(--text-body-sm)', fontWeight: 500, color: 'var(--text-secondary)', marginRight: '4px' }}>
+              Floor
+            </span>
             <Button
               size="xs"
               variant={floorFilter === 'all' ? 'ink' : 'secondary'}
@@ -610,7 +611,6 @@ export default function StudentBedsPage() {
             ) : filteredRooms.length === 0 ? (
               <Card>
                 <EmptyState
-                  icon={<BedDouble size={28} />}
                   title="No rooms match this floor filter"
                   description="Switch to All Floors or choose another wing to inspect open beds."
                   action={
@@ -629,9 +629,9 @@ export default function StudentBedsPage() {
                         <CardTitle className="od-mono">{room.roomNumber}</CardTitle>
                         <CardDescription>{room.type} · Floor {room.floor}</CardDescription>
                       </div>
-                      <Badge variant="neutral" size="sm">
+                      <span className="od-mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                         {room.beds.filter((b) => b.status === 'available').length}/{room.beds.length} Open
-                      </Badge>
+                      </span>
                     </CardHeader>
 
                     <CardBody style={{ padding: '14px 16px' }}>
@@ -659,34 +659,22 @@ export default function StudentBedsPage() {
                                 isBlocked && 'od-bed-btn--blocked'
                               )}
                             >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                                {isSelected ? (
-                                  <CheckCircle2 size={16} color="var(--brand-primary)" aria-hidden="true" />
-                                ) : isLocked || isPending ? (
-                                  <Lock size={15} color="var(--state-warning-fg)" aria-hidden="true" />
-                                ) : isBlocked ? (
-                                  <Ban size={15} color="var(--state-danger-fg)" aria-hidden="true" />
-                                ) : (
-                                  <BedDouble size={16} color="var(--text-secondary)" aria-hidden="true" />
-                                )}
-
-                                <div style={{ minWidth: 0 }}>
-                                  <div className="od-mono" style={{ fontWeight: 700, fontSize: 'var(--text-body-sm)' }}>
-                                    {bed.code}
-                                  </div>
-                                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                                    {isMine
-                                      ? 'Your active booking'
-                                      : isLocked
-                                        ? `Held${bed.lockedBy ? ` by ${bed.lockedBy}` : ''}`
-                                        : isPending
-                                          ? 'Awaiting Warden Check-in'
-                                          : isAssigned
-                                            ? bed.occupant || 'Assigned'
-                                            : isBlocked
-                                              ? 'Maintenance Hold'
-                                              : 'Available to lock'}
-                                  </div>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="od-mono" style={{ fontWeight: 700, fontSize: 'var(--text-body-sm)' }}>
+                                  {bed.code}
+                                </div>
+                                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                                  {isMine
+                                    ? 'Your booking'
+                                    : isLocked
+                                      ? `Held${bed.lockedBy ? ` by ${bed.lockedBy}` : ''}`
+                                      : isPending
+                                        ? 'Awaiting Check-in'
+                                        : isAssigned
+                                          ? bed.occupant || 'Occupied'
+                                          : isBlocked
+                                            ? 'Maintenance'
+                                            : 'Available'}
                                 </div>
                               </div>
 
@@ -714,9 +702,6 @@ export default function StudentBedsPage() {
             <Card elevated className="od-drawer-card-transition">
               <CardHeader>
                 <div>
-                  <p className="od-label-caps" style={{ color: 'var(--brand-primary)', marginBottom: '4px' }}>
-                    Allocation Hold Drawer
-                  </p>
                   <CardTitle className="od-mono">
                     {selectedBed ? `Bed ${selectedBed.code}` : 'Select a Bed'}
                   </CardTitle>
@@ -732,10 +717,10 @@ export default function StudentBedsPage() {
                   <div className="od-lock-banner">
                     <div>
                       <p style={{ fontSize: 'var(--text-body-sm)', fontWeight: 700, color: 'var(--state-warning-fg)' }}>
-                        Active Lock: Bed {myLockedBed.code}
+                        Active Hold: Bed {myLockedBed.code}
                       </p>
                       <p style={{ fontSize: '12px', color: 'var(--state-warning-fg)' }}>
-                        Complete fee step before timer expires.
+                        Complete fee payment before the timer expires.
                       </p>
                     </div>
                     {myLockedBed.lockExpiresAt && (
@@ -754,7 +739,7 @@ export default function StudentBedsPage() {
                       fontSize: 'var(--text-body-sm)',
                     }}
                   >
-                    Payment captured. Receipt reference: <span className="od-mono">{lastReceiptUrl}</span>
+                    Payment captured. Receipt: <span className="od-mono">{lastReceiptUrl}</span>
                   </div>
                 )}
 
@@ -762,34 +747,30 @@ export default function StudentBedsPage() {
                   <>
                     <div
                       style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
                         gap: 'var(--space-3)',
-                        padding: 'var(--space-4)',
-                        backgroundColor: 'var(--bg-subtle)',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border-hairline)',
+                        paddingBlock: 'var(--space-3)',
+                        borderTop: '1px solid var(--border-hairline)',
+                        borderBottom: '1px solid var(--border-hairline)',
                       }}
                     >
                       <div>
-                        <span className="od-label-caps">Room Code</span>
+                        <span className="od-label-caps">Room</span>
                         <p className="od-mono" style={{ fontWeight: 700, marginTop: '2px' }}>
                           {selectedBed.roomNumber}
                         </p>
                       </div>
                       <div>
-                        <span className="od-label-caps">Semester Tariff</span>
+                        <span className="od-label-caps">Semester Fee</span>
                         <p className="od-mono" style={{ fontWeight: 700, marginTop: '2px' }}>
                           ₹{(selectedBed.price ?? activeHostel.feePerSem).toLocaleString('en-IN')}
                         </p>
                       </div>
                       <div>
-                        <span className="od-label-caps">Curfew Policy</span>
+                        <span className="od-label-caps">Curfew</span>
                         <p className="od-mono" style={{ marginTop: '2px' }}>{activeHostel.curfew}</p>
-                      </div>
-                      <div>
-                        <span className="od-label-caps">Hold TTL</span>
-                        <p className="od-mono" style={{ marginTop: '2px' }}>10m 00s</p>
                       </div>
                     </div>
 
@@ -802,18 +783,10 @@ export default function StudentBedsPage() {
                         mono
                       />
                     )}
-
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                      <ShieldCheck size={16} color="var(--brand-primary)" style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <span>
-                        Concurrency-safe PostgreSQL partial index prevents another resident from locking{' '}
-                        <strong className="od-mono">{selectedBed.code}</strong> during your 10-minute checkout window.
-                      </span>
-                    </div>
                   </>
                 ) : (
                   <p style={{ color: 'var(--text-secondary)' }}>
-                    Choose any bed cell from the room grid to inspect tariff and lock actions.
+                    Choose a bed from the grid to view fees and hold actions.
                   </p>
                 )}
               </CardBody>
@@ -822,14 +795,12 @@ export default function StudentBedsPage() {
                 <CardFooter style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {selectedBed.status === 'available' && !myBooking && (
                     <Button fullWidth onClick={() => handleLockBed(selectedBed)} loading={actionLoading}>
-                      <Clock size={15} aria-hidden="true" />
-                      Hold Bed {selectedBed.code} for 10:00
+                      Hold Bed {selectedBed.code} (10:00)
                     </Button>
                   )}
 
                   {selectedBed.status === 'available' && myBooking?.status === 'assigned' && isRoomChangeWindow && (
                     <Button fullWidth variant="primary" onClick={() => handleChangeBed(selectedBed)} loading={actionLoading}>
-                      <ArrowLeftRight size={15} aria-hidden="true" />
                       Swap to Bed {selectedBed.code}
                     </Button>
                   )}
@@ -846,7 +817,6 @@ export default function StudentBedsPage() {
                           onClick={handleExtendHold}
                           disabled={actionLoading || (isLive ? myBooking?.lockExtendedOnce : demoExtendedOnce)}
                         >
-                          <PlusCircle size={14} aria-hidden="true" />
                           {(isLive ? myBooking?.lockExtendedOnce : demoExtendedOnce) ? 'Extended Once' : 'Extend +10m'}
                         </Button>
                         <Button
@@ -904,7 +874,6 @@ export default function StudentBedsPage() {
                     }
                     loading={actionLoading}
                   >
-                    <LogOut size={14} aria-hidden="true" />
                     Submit Vacate Request
                   </Button>
                 </CardBody>

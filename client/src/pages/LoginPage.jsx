@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, ScanLine, GraduationCap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import useAuth from '@/hooks/useAuth';
 import { useToast } from '@/context/ToastContext';
 import { ROLE_REDIRECTS, ROLES } from '@/lib/constants';
@@ -180,7 +180,6 @@ export default function LoginPage() {
               size="sm"
               onClick={() => handleDemoLaunch('student')}
             >
-              <GraduationCap size={14} aria-hidden="true" />
               Student
             </Button>
             <Button
@@ -188,7 +187,6 @@ export default function LoginPage() {
               size="sm"
               onClick={() => handleDemoLaunch('warden')}
             >
-              <ShieldCheck size={14} aria-hidden="true" />
               Warden
             </Button>
             <Button
@@ -196,7 +194,6 @@ export default function LoginPage() {
               size="sm"
               onClick={() => handleDemoLaunch('guard')}
             >
-              <ScanLine size={14} aria-hidden="true" />
               Guard
             </Button>
             <Button
@@ -204,7 +201,6 @@ export default function LoginPage() {
               size="sm"
               onClick={() => handleDemoLaunch('super_admin')}
             >
-              <ShieldCheck size={14} aria-hidden="true" />
               Super Admin
             </Button>
           </div>

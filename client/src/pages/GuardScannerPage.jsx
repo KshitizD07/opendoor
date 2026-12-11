@@ -1,22 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ScanLine,
-  Search,
-  Wifi,
-  WifiOff,
-  CheckCircle2,
-  XCircle,
-  RefreshCw,
-  ShieldAlert,
-  ArrowUpRight,
-  ArrowDownLeft,
-} from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import RoleShell from '@/components/layout/RoleShell';
 import PageHeader from '@/components/layout/PageHeader';
 import { Card, CardBody, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
-import StatusBadge from '@/components/shared/StatusBadge';
 import { AnimatePresence } from 'framer-motion';
 import { DoorSwingPanel, ShutterLoader } from '@/components/motion';
 import useAuth from '@/hooks/useAuth';
@@ -439,9 +426,10 @@ export default function GuardScannerPage() {
   return (
     <RoleShell allowedRole="guard">
       <PageHeader
+        monochrome
         kicker={`Main Gate Security Terminal · ${activeDeviceId}`}
         title="Guard QR Scanner & Roll Lookup"
-        subtitle="Cryptographic GatePass validation, offline batch sync, dead-phone roll lookup, and audited manual overrides."
+        subtitle="Verify GatePass QR tokens, handle dead-phone roll lookups, and sync offline scans."
         action={
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
             <label htmlFor="guard-device-id" className="od-sr-only">
@@ -459,23 +447,28 @@ export default function GuardScannerPage() {
               placeholder="gate-terminal-01"
               title="Terminal Device ID"
             />
-            <Badge variant={offlineMode ? 'warning' : 'success'} dot size="md">
-              {offlineMode ? `Offline Batch (${queuedScans.length} Queued)` : 'Online · Anti-Replay Active'}
-            </Badge>
-            <Badge variant="neutral" size="md">
-              {revokedJtis.length} Revoked JTIs Cached
-            </Badge>
+            <span
+              className="od-mono"
+              style={{
+                fontSize: '12px',
+                color: 'var(--text-secondary)',
+                padding: '6px 10px',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--bg-subtle)',
+              }}
+            >
+              {offlineMode ? `Offline (${queuedScans.length} Queued)` : `Online · ${revokedJtis.length} Revoked`}
+            </span>
             <Button
               size="sm"
               variant="secondary"
               onClick={() => setOfflineMode((m) => !m)}
             >
-              {offlineMode ? <Wifi size={14} aria-hidden="true" /> : <WifiOff size={14} aria-hidden="true" />}
               {offlineMode ? 'Go Online' : 'Offline Mode'}
             </Button>
             {queuedScans.length > 0 && (
-              <Button size="sm" variant="primary" onClick={handleSyncQueue}>
-                <RefreshCw size={14} aria-hidden="true" />
+              <Button size="sm" variant="ink" onClick={handleSyncQueue}>
                 Sync ({queuedScans.length})
               </Button>
             )}
@@ -526,19 +519,17 @@ export default function GuardScannerPage() {
                   <Button
                     type="button"
                     size="xs"
-                    variant={direction === 'exit' ? 'purple' : 'secondary'}
+                    variant={direction === 'exit' ? 'ink' : 'secondary'}
                     onClick={() => setDirection('exit')}
                   >
-                    <ArrowUpRight size={13} aria-hidden="true" />
                     EXIT
                   </Button>
                   <Button
                     type="button"
                     size="xs"
-                    variant={direction === 'entry' ? 'purple' : 'secondary'}
+                    variant={direction === 'entry' ? 'ink' : 'secondary'}
                     onClick={() => setDirection('entry')}
                   >
-                    <ArrowDownLeft size={13} aria-hidden="true" />
                     ENTRY
                   </Button>
                   <select
@@ -572,8 +563,7 @@ export default function GuardScannerPage() {
                     onChange={(e) => setScanInput(e.target.value)}
                     placeholder="Paste signed QR JWT or qr_jti..."
                   />
-                  <Button type="submit" variant="primary" size="md">
-                    <ScanLine size={16} aria-hidden="true" />
+                  <Button type="submit" variant="ink" size="md">
                     Verify {direction.toUpperCase()}
                   </Button>
                 </form>
@@ -685,9 +675,17 @@ export default function GuardScannerPage() {
                           {item.detail}
                         </span>
                       </div>
-                      <Badge variant={item.verdict === 'ALLOW' ? 'success' : 'danger'}>
+                      <span
+                        className="od-mono"
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: 'var(--text-primary)',
+                          letterSpacing: '0.04em',
+                        }}
+                      >
                         {item.verdict}
-                      </Badge>
+                      </span>
                     </div>
                   ))
                 )}
@@ -700,7 +698,7 @@ export default function GuardScannerPage() {
             <Card>
               <CardHeader>
                 <div>
-                  <p className="od-label-caps" style={{ color: 'var(--brand-purple-deep)', marginBottom: '4px' }}>
+                  <p className="od-label-caps" style={{ color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Dead-Phone Fallback
                   </p>
                   <CardTitle>Roll Number &amp; Room Lookup</CardTitle>
@@ -721,8 +719,7 @@ export default function GuardScannerPage() {
                     placeholder="Enter Roll (e.g. 2026CS0412)"
                   />
                   {isLive && (
-                    <Button type="submit" size="sm" variant="purple" loading={lookupLoading}>
-                      <Search size={14} aria-hidden="true" />
+                    <Button type="submit" size="sm" variant="ink" loading={lookupLoading}>
                       Lookup
                     </Button>
                   )}
@@ -745,16 +742,20 @@ export default function GuardScannerPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span style={{ fontWeight: 700 }}>{lookupResult.student.fullName}</span>
-                        <StatusBadge status={lookupResult.student.status} />
+                        <span className="od-mono" style={{ fontSize: '11px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                          {lookupResult.student.status}
+                        </span>
                       </div>
-                      <p className="od-mono" style={{ fontSize: '12px', color: 'var(--brand-purple-deep)' }}>
+                      <p className="od-mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                         {lookupResult.student.rollNumber} · {lookupResult.student.hostelName || 'Hostel'} · {lookupResult.student.bedCode || 'No Bed'}
                       </p>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         {(lookupResult.gatepasses ?? []).slice(0, 3).map((g) => (
                           <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
                             <span className="od-mono" style={{ color: 'var(--text-secondary)' }}>{g.reason}</span>
-                            <StatusBadge status={g.status} />
+                            <span className="od-mono" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'uppercase' }}>
+                              {g.status}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -781,7 +782,9 @@ export default function GuardScannerPage() {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                           <span style={{ fontWeight: 700 }}>{student.studentName}</span>
-                          <StatusBadge status={student.passStatus} />
+                          <span className="od-mono" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
+                            {student.passStatus}
+                          </span>
                         </div>
                         <div className="od-mono" style={{ fontSize: '12px', color: 'var(--text-primary)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
                           <span>{student.rollNumber} · {student.hostelRoom}</span>
@@ -802,8 +805,7 @@ export default function GuardScannerPage() {
             <Card>
               <CardHeader>
                 <div>
-                  <p className="od-label-caps" style={{ color: 'var(--state-warning-fg)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <ShieldAlert size={13} aria-hidden="true" />
+                  <p className="od-label-caps" style={{ color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Audited Manual Override
                   </p>
                   <CardTitle>Manual Gate Entry / Exit</CardTitle>
@@ -827,7 +829,7 @@ export default function GuardScannerPage() {
                     placeholder="Mandatory reason (e.g. Phone dead; verified physical ID)"
                     aria-label="Manual override reason"
                   />
-                  <Button type="submit" variant="purple" size="sm" loading={manualBusy}>
+                  <Button type="submit" variant="secondary" size="sm" loading={manualBusy}>
                     Record Manual {direction.toUpperCase()}
                   </Button>
                 </form>
