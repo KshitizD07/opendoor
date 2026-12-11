@@ -99,7 +99,7 @@ a {
   font-size: var(--text-display-xl);
   line-height: var(--lh-display-xl);
   letter-spacing: var(--ls-display-xl);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .od-display-lg {
@@ -107,7 +107,7 @@ a {
   font-size: var(--text-display-lg);
   line-height: var(--lh-display-lg);
   letter-spacing: var(--ls-display-lg);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .od-heading-xl {

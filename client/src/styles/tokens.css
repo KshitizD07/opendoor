@@ -6,18 +6,18 @@
 
 :root {
   /* ── 1. Typography Families ─────────────────────────────────────────────── */
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Bricolage Grotesque', 'Geist', -apple-system, sans-serif;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* ── 2. Type Scale ──────────────────────────────────────────────────────── */
-  --text-display-xl: clamp(2.75rem, 5vw, 4.5rem);
-  --lh-display-xl: 1.04;
-  --ls-display-xl: -0.025em;
+  --text-display-xl: clamp(2.65rem, 4.8vw, 4.35rem);
+  --lh-display-xl: 1.02;
+  --ls-display-xl: -0.035em;
 
-  --text-display-lg: clamp(2rem, 3.5vw, 3rem);
-  --lh-display-lg: 1.10;
-  --ls-display-lg: -0.015em;
+  --text-display-lg: clamp(1.9rem, 3.2vw, 2.85rem);
+  --lh-display-lg: 1.08;
+  --ls-display-lg: -0.028em;
 
   --text-heading-xl: 1.75rem;
   --lh-heading-xl: 1.25;
@@ -79,21 +79,6 @@
   --brand-purple-hover: #C084FC;
   --brand-purple-deep: #6D28D9;
   --brand-purple-tint: #EDE4FF;
-
-  /* Atmospheric Shade Tokens (Forest Green + Obsidian + Electric Purple + Sand) */
-  --shade-hero:
-    radial-gradient(ellipse 75% 58% at 18% 8%, rgba(17, 94, 68, 0.58) 0%, transparent 62%),
-    radial-gradient(ellipse 68% 55% at 78% 72%, rgba(124, 58, 237, 0.34) 0%, transparent 64%),
-    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(216, 204, 181, 0.16) 0%, transparent 70%),
-    linear-gradient(175deg, #0D2920 0%, #0C1414 48%, #151226 88%, #1F1B2E 100%);
-  --shade-editorial:
-    radial-gradient(ellipse 70% 45% at 90% 8%, rgba(109, 40, 217, 0.065) 0%, transparent 60%),
-    radial-gradient(ellipse 65% 45% at 10% 85%, rgba(17, 75, 56, 0.07) 0%, transparent 62%),
-    linear-gradient(180deg, #F5EFE4 0%, #EFE6D6 55%, #F4EDE0 100%);
-  --shade-auth-ink:
-    radial-gradient(ellipse 90% 60% at 20% 12%, rgba(17, 94, 68, 0.62) 0%, transparent 65%),
-    radial-gradient(ellipse 80% 55% at 85% 88%, rgba(124, 58, 237, 0.36) 0%, transparent 65%),
-    linear-gradient(165deg, #0D2920 0%, #0B1112 52%, #161329 100%);
 
   /* Compatibility aliases mapped to Electric Purple so existing variants stay consistent */
   --brand-gold: var(--brand-purple);
