@@ -1,7 +1,11 @@
 export {
   DOOR_EASE,
   DOOR_SPRING,
+  MaskedLineReveal,
+  ScrubMaskedLine,
+  ScrubReveal,
   ThresholdReveal,
+  ScrollDoorBand,
   DoubleDoorEntrance,
   DoorSwingPanel,
   DoorRoute,

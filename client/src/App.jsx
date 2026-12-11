@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
+import Lenis from 'lenis';
 import { DoorRoute } from './components/motion';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -49,6 +51,30 @@ function NotFoundPage() {
  */
 function App() {
   const location = useLocation();
+
+  // Luxury inertial smooth scrolling (Lenis) synced cleanly with Framer Motion's useScroll
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
+
+    const lenis = new Lenis({
+      lerp: 0.13,
+      smoothWheel: true,
+    });
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
