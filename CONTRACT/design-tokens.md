@@ -108,27 +108,36 @@ Load via Google Fonts in `client/index.html` with `display=swap`:
 
 ---
 
-## 5. Motion & 3D Governance
+## 5. Motion, Smooth Scroll & 3D Governance
 
-- **Durations & Easings:**
-  - `--duration-fast`: `140ms` (`cubic-bezier(0.2, 0, 0, 1)`) — hover, focus, button press
-  - `--duration-base`: `240ms` (`cubic-bezier(0.16, 1, 0.3, 1)`) — drawer/modal, tab switch
-  - `--duration-slow`: `420ms` (`cubic-bezier(0.16, 1, 0.3, 1)`) — subtle hero/panel reveal
-- **Reduced Motion:** Wrap all CSS transitions/animations in `@media (prefers-reduced-motion: reduce)` fallbacks (`duration: 0.01ms`).
-- **3D Policy (WebGL Default & Architectural Craft):**
-  - **Enabled by Default:** Whenever WebGL (`webgl2` or `webgl`) is supported, interactive 3D MUST render by default on desktop, tablet, and mobile viewports (no artificial viewport-width or core-count disablement).
-  - **2D Fallback Conditions (ONLY when):**
-    1. `prefers-reduced-motion: reduce` is enabled, OR
-    2. WebGL context creation fails / throws an error (`WebGLErrorBoundary`), OR
-    3. The user explicitly selects the `2D Schematic` view toggle.
-  - **Scoped Surfaces:** 3D is dedicated to:
-    1. The **Interactive Architectural Campus / Hostel Wing Showcase** on `/` (and optional floor-preview integration), and
-    2. The **Interactive 3D Digital GatePass Card** inspection showcase integrated in the hero/pass preview.
-  - **Rich Procedural Architectural Detail:**
-    - Basic primitive box-stacks are prohibited. Build multi-layered procedural architecture: fluted/chamfered colonnade columns, recessed window bays with mullions and subtle warm interior glazing, translucent glass atrium core, cantilevered slab overhangs with electric purple (`#A855F7`) & forest green (`#114B38`) fascia trim, rooftop pergola/pavilion, ground plaza plinth, and a 3D metallic-trimmed Digital GatePass specimen.
-    - Lighting: balanced warm sand key light, cool slate fill light, electric purple rim highlight, and soft ambient light calibrated against the `#0B0E11` / `#13181E` dark stage.
-    - Camera: continuous slow turntable rotation (pausing on hover, drag, or close-up inspection), damped interactive orbit controls (`pointer` drag + smooth lerp damping + floor/wing/GatePass camera focus presets) with interactive room/floor click selection.
-  - **Performance & Bundle Guardrails:**
-    - Code-split all `@react-three/fiber` / `three` code with `React.lazy()` and exclude the 3D chunk from Vite `modulePreload` so the initial main JS bundle stays lean.
-    - Dispose procedural Three.js geometries and materials cleanly on unmount.
-    - Cap device pixel ratio `dpr={[1, 2]}` and render on-demand / damped (`frameloop="demand"` calling `invalidate()` during damping, hover/selection, and camera transitions).
+### 5.1 Inertial Smooth Scroll (`lenis`)
+- **Configuration (`App.jsx`):** `Lenis({ lerp: 0.13, smoothWheel: true })` driven by `requestAnimationFrame`, automatically disabled when `prefers-reduced-motion: reduce` is active.
+- **No Double-Damping:** Scroll-scrubbed primitives consume `useScroll` + `useTransform` directly on top of Lenis without a second `useSpring` layer, keeping scroll response immediate and 60fps.
+
+### 5.2 Door-Inspired Motion Primitives (`client/src/components/motion/DoorPrimitives.jsx`)
+- **Easing & Springs:**
+  - `DOOR_EASE`: `[0.16, 1, 0.3, 1]` (decisive opening, smooth magnetic deceleration).
+  - `DOOR_SPRING`: `{ type: 'spring', stiffness: 260, damping: 26, mass: 0.9 }`.
+  - **GPU-Only Guardrail:** All motion primitives animate exclusively `transform` (`x`, `y`, `scale`, `rotateY`) and `opacity` with `willChange: 'transform, opacity'`. CPU `clipPath` animations and sticky `backdrop-filter: blur` over WebGL are prohibited.
+- **Primitive Catalog:**
+  - `DoubleDoorEntrance`: Two solid `#0B0E11` door leaves with `1px` `#A855F7` center seams that wait `0.24s` for WebGL's first frame, part outward (`±102%` over `0.65s`), and unmount completely on completion so hero content remains permanent.
+  - `MaskedLineReveal`: `overflow: hidden` threshold frame where inner text rises from `y: 112%` (`rotate: 1.2deg -> 0deg`) over `0.76s`.
+  - `ScrubMaskedLine` & `ScrubReveal`: Continuous scroll-scrubbed reveals (`useScroll({ offset: ['start end', 'end start'] })` + `useTransform`) so lower landing sections glide in on scroll down and reverse cleanly on scroll up.
+  - `ScrollDoorBand`: Scroll-scrubbed `2px` Forest-to-Purple threshold divider (`scaleX: 0.08 -> 1`) paired with section header parallax.
+  - `DoorSwingPanel`: Hinged 3D-perspective swing (`transformPerspective: 1100`, `rotateY: ±16deg -> 0deg`) for `ConfirmDialog`, mobile drawers, auth panels, and Guard `ALLOW`/`DENY` verdict cards.
+  - `DoorRoute`: Route-level threshold slide (`x: 24px -> 0`, `0.28s`) inside `<AnimatePresence mode="wait">`.
+  - `ShutterLoader`: Center-parting double-shutter loader (`scaleX` + `opacity` beams) that mounts only while async data is loading and unmounts immediately once resolved.
+
+### 5.3 Unified 3-Zone Topbar & Open Layout Architecture
+- **No Persistent Sidebar:** All portals (`Student`, `Warden`, `Guard`, `Super Admin`) share the same 3-zone topbar (`Brand + Role/Demo Switcher | Icon-free Pill Nav with layoutId="od-nav-pill" | User + Sign out/in`) as `/`, freeing `256px` of horizontal space.
+- **Landing Directory (`/`):** Full-width typographic doorway index (`.od-door-directory` / `.od-door-entry`) with `1px` hairlines and hover-reveal descriptions + `ENTER →` indicator—no card grids or `01/02/03/04` step boxes.
+- **Guard Scanner (`/guard/scanner`):** Monochrome restraint on controls and lookup lists; vivid green/crimson color is reserved strictly for the `ALLOW` / `DENY` verdict banner.
+- **Bed & Room Grid (`/student/beds`):** Open horizontal StarRez-style wing/floor sub-bar directly on the sand canvas, 3-column room grid at `>=1360px`, and a streamlined 1-line summary drawer.
+
+### 5.4 3D Policy (Transparent Floating Stage & Smart Pause)
+- **Boundary-Free Floating Stage:** `HostelWing3D.jsx` renders with `gl={{ alpha: true }}`, `style={{ background: 'transparent' }}`, no `<color attach="background">`, no `<fog>`, and no border/HUD bars at `clamp(420px, 56vh, 560px)` directly over the hero shade.
+- **Continuous Turntable + Smart Pause:** Slow camera azimuth rotation (`~0.068 rad/s`) pauses automatically on pointer hover, drag, `room`/`gatepass` focus, `prefers-reduced-motion: reduce`, or when scrolled off-screen (`IntersectionObserver`), and resumes ~850ms after pointer leave.
+- **Performance Guardrails:**
+  - Code-split `@react-three/fiber` / `three` via `React.lazy()`.
+  - Dispose procedural Three.js geometries and materials cleanly on unmount.
+  - Cap `dpr={[1, 1.5]}` with `powerPreference: 'high-performance'` and `frameloop="demand"`.
