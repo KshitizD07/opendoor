@@ -1314,3 +1314,87 @@
   color: var(--state-success-fg);
   border-color: rgba(15, 92, 54, 0.25);
 }
+
+/* ── Shutter Loader (Door-Inspired Async Loading) ─────────────────────────── */
+.od-shutter-loader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-4);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.od-shutter-loader--dark {
+  background-color: var(--bg-stage-elevated);
+  border-color: var(--border-dark-hairline);
+  color: var(--text-inverse);
+}
+
+.od-shutter-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.od-shutter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--brand-purple-deep);
+}
+
+.od-shutter-loader--dark .od-shutter-dot {
+  background-color: var(--brand-purple);
+}
+
+.od-shutter-label {
+  font-size: var(--text-label-caps);
+  letter-spacing: var(--ls-label-caps);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.od-shutter-loader--dark .od-shutter-label {
+  color: var(--text-inverse-muted);
+}
+
+.od-shutter-slats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.od-shutter-slat {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.od-shutter-loader--dark .od-shutter-slat {
+  background-color: var(--bg-stage-subtle);
+}
+
+.od-shutter-beam {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(109, 40, 217, 0.28) 50%,
+    rgba(17, 75, 56, 0.22) 100%
+  );
+}
+
+.od-shutter-loader--dark .od-shutter-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(168, 85, 247, 0.42) 50%,
+    rgba(52, 211, 153, 0.28) 100%
+  );
+}

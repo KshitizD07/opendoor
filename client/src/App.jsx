@@ -1,4 +1,6 @@
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { DoorRoute } from './components/motion';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -46,36 +48,44 @@ function NotFoundPage() {
  * Root Vite Router implementing all routes specified in CONTRACT/session-plan.md.
  */
 function App() {
+  const location = useLocation();
+
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/mfa-verify" element={<MfaVerifyPage />} />
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence mode="wait" initial={false}>
+        <DoorRoute routeKey={location.pathname}>
+          <Routes location={location}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/mfa-verify" element={<MfaVerifyPage />} />
 
-      {/* Student Portal */}
-      <Route path="/student/dashboard" element={<StudentDashboardPage />} />
-      <Route path="/student/beds" element={<StudentBedsPage />} />
-      <Route path="/student/gatepass" element={<StudentGatepassPage />} />
+            {/* Student Portal */}
+            <Route path="/student/dashboard" element={<StudentDashboardPage />} />
+            <Route path="/student/beds" element={<StudentBedsPage />} />
+            <Route path="/student/gatepass" element={<StudentGatepassPage />} />
 
-      {/* Warden, Guard & Admin Portals */}
-      <Route path="/warden/dashboard" element={<WardenDashboardPage />} />
-      <Route path="/guard/scanner" element={<GuardScannerPage />} />
-      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            {/* Warden, Guard & Admin Portals */}
+            <Route path="/warden/dashboard" element={<WardenDashboardPage />} />
+            <Route path="/guard/scanner" element={<GuardScannerPage />} />
+            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
 
-      {/* Profile Settings */}
-      <Route path="/profile/settings" element={<ProfileSettingsPage />} />
+            {/* Profile Settings */}
+            <Route path="/profile/settings" element={<ProfileSettingsPage />} />
 
-      {/* Compatibility route aliases */}
-      <Route path="/dashboard" element={<Navigate to="/student/dashboard" replace />} />
-      <Route path="/booking" element={<Navigate to="/student/beds" replace />} />
-      <Route path="/gatepass" element={<Navigate to="/student/gatepass" replace />} />
-      <Route path="/guard/scan" element={<Navigate to="/guard/scanner" replace />} />
+            {/* Compatibility route aliases */}
+            <Route path="/dashboard" element={<Navigate to="/student/dashboard" replace />} />
+            <Route path="/booking" element={<Navigate to="/student/beds" replace />} />
+            <Route path="/gatepass" element={<Navigate to="/student/gatepass" replace />} />
+            <Route path="/guard/scan" element={<Navigate to="/guard/scanner" replace />} />
 
-      {/* 404 Fallback */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+            {/* 404 Fallback */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </DoorRoute>
+      </AnimatePresence>
+    </MotionConfig>
   );
 }
 
