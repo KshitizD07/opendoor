@@ -10,9 +10,14 @@
 }
 
 .od-landing-hero--stage {
-  background: radial-gradient(circle at 75% 22%, #13181E 0%, #0B0E11 65%);
+  position: relative;
+  background-color: #0D1614;
+  background-image:
+    radial-gradient(rgba(245, 240, 230, 0.085) 1px, transparent 1px),
+    var(--shade-hero);
+  background-size: 24px 24px, 100% 100%;
   color: var(--text-inverse);
-  border-bottom: 1px solid var(--border-dark-hairline);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.28);
 }
 
 .od-landing-hero--stage .od-edition-bar {
@@ -86,7 +91,7 @@
 }
 
 .od-landing-editorial {
-  background-color: var(--bg-canvas);
+  background: var(--shade-editorial);
   color: var(--text-primary);
 }
 
@@ -199,10 +204,8 @@
 .od-flow-table {
   display: grid;
   grid-template-columns: 1fr;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  overflow: hidden;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 @media (min-width: 768px) {
@@ -218,11 +221,16 @@
 }
 
 .od-flow-step {
-  padding: var(--space-6);
+  padding: var(--space-6) var(--space-5);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.od-flow-step:hover {
+  background-color: rgba(109, 40, 217, 0.045);
 }
 
 .od-flow-step:last-child {
@@ -250,21 +258,35 @@
   }
 }
 
-.od-role-matrix {
+/* Open Editorial Portal Index (No Card Grid) */
+.od-portal-index {
+  border-top: 1px solid var(--border-strong);
+}
+
+.od-portal-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 3px solid transparent;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-left-color var(--duration-fast) var(--ease-fast),
+    padding-left var(--duration-fast) var(--ease-fast);
 }
 
-@media (min-width: 768px) {
-  .od-role-matrix {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.od-portal-row:hover {
+  background: linear-gradient(90deg, rgba(109, 40, 217, 0.07) 0%, rgba(17, 75, 56, 0.035) 65%, transparent 100%);
+  border-left-color: var(--brand-purple-deep);
+  padding-left: var(--space-6);
 }
 
-@media (min-width: 1360px) {
-  .od-role-matrix {
-    grid-template-columns: repeat(4, 1fr);
+@media (min-width: 1024px) {
+  .od-portal-row {
+    grid-template-columns: 180px minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
   }
 }
 
@@ -303,7 +325,11 @@
 
 .od-auth-ink {
   display: none;
-  background-color: var(--bg-stage);
+  background-color: #0D1614;
+  background-image:
+    radial-gradient(rgba(245, 240, 230, 0.08) 1px, transparent 1px),
+    var(--shade-auth-ink);
+  background-size: 24px 24px, 100% 100%;
   color: var(--text-inverse);
   padding: var(--space-12);
   flex-direction: column;
@@ -561,18 +587,17 @@
   border-radius: var(--radius-md);
   padding: var(--space-5);
   border: 1px solid;
-  animation: od-fade-up var(--duration-base) var(--ease-out);
 }
 
 .od-verdict--allow {
-  background-color: var(--state-success-dark-bg);
-  border-color: var(--state-success-dark-fg);
-  color: #E3F5EB;
+  background: linear-gradient(135deg, #0D3B2B 0%, #114B38 100%);
+  border-color: #34D399;
+  color: #F5F0E6;
 }
 
 .od-verdict--deny {
-  background-color: var(--state-danger-dark-bg);
-  border-color: var(--state-danger-dark-fg);
+  background: linear-gradient(135deg, #3D1218 0%, #581A22 100%);
+  border-color: #F97A7A;
   color: #FDE8E8;
 }
 

@@ -801,13 +801,13 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-canvas);
+  background: var(--shade-editorial);
 }
 
 .od-shell-sidebar-layout {
   min-height: 100vh;
   display: flex;
-  background-color: var(--bg-canvas);
+  background: var(--shade-editorial);
 }
 
 .od-shell-sidebar--dark .od-sidebar,
@@ -985,7 +985,17 @@
 .od-topbar-links {
   display: none;
   align-items: center;
-  gap: var(--space-6);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background-color: rgba(251, 248, 242, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.od-dark-stage .od-topbar-links {
+  border-color: rgba(245, 240, 230, 0.14);
+  background-color: rgba(17, 42, 34, 0.56);
 }
 
 @media (min-width: 768px) {
@@ -995,12 +1005,14 @@
 }
 
 .od-topbar-link {
-  font-size: var(--text-body-md);
+  position: relative;
+  z-index: 1;
+  font-size: var(--text-body-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  padding-block: 6px;
-  border-bottom: 2px solid transparent;
-  transition: color var(--duration-fast) var(--ease-fast), border-color var(--duration-fast) var(--ease-fast);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  transition: color var(--duration-fast) var(--ease-fast);
 }
 
 .od-topbar-link:hover {
@@ -1008,9 +1020,31 @@
 }
 
 .od-topbar-link--active {
-  color: var(--brand-primary);
+  color: var(--text-primary);
   font-weight: 600;
-  border-bottom-color: var(--brand-primary);
+}
+
+.od-dark-stage .od-topbar-link {
+  color: var(--text-inverse-muted);
+}
+
+.od-dark-stage .od-topbar-link:hover,
+.od-dark-stage .od-topbar-link--active {
+  color: var(--text-inverse);
+}
+
+.od-topbar-pill-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-purple-tint);
+  border: 1px solid rgba(109, 40, 217, 0.24);
+}
+
+.od-dark-stage .od-topbar-pill-bg {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(17, 75, 56, 0.42));
+  border-color: rgba(192, 132, 252, 0.4);
 }
 
 .od-menu-toggle {
