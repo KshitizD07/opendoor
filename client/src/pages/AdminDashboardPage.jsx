@@ -22,6 +22,7 @@ import StatusBadge from '@/components/shared/StatusBadge';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import AlertBanner from '@/components/ui/AlertBanner';
 import EmptyState from '@/components/ui/EmptyState';
+import { DoorStagger, DoorStaggerItem, ShutterLoader } from '@/components/motion';
 import { useToast } from '@/context/ToastContext';
 import useAuth from '@/hooks/useAuth';
 import { api } from '@/lib/api';
@@ -563,33 +564,45 @@ export default function AdminDashboardPage() {
           </AlertBanner>
         )}
 
+        {loading && (
+          <ShutterLoader label="Synchronizing Super Admin governance ledger…" rows={3} />
+        )}
+
         {/* Metric Strip */}
-        <div className="od-kpi-grid">
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Pending Verifications</span>
-              <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{pendingUsers.length}</p>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Duplicate Candidates</span>
-              <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{duplicates.length}</p>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Booking Rounds</span>
-              <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{rounds.length}</p>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Hostel Wings</span>
-              <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{hostels.length}</p>
-            </CardBody>
-          </Card>
-        </div>
+        <DoorStagger className="od-kpi-grid">
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Pending Verifications</span>
+                <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{pendingUsers.length}</p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Duplicate Candidates</span>
+                <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{duplicates.length}</p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Booking Rounds</span>
+                <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{rounds.length}</p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Hostel Wings</span>
+                <p className="od-heading-xl od-mono" style={{ marginTop: '6px' }}>{hostels.length}</p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
+        </DoorStagger>
 
         {/* Section Tabs */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }} role="tablist">
@@ -1114,7 +1127,7 @@ export default function AdminDashboardPage() {
                   placeholder="e.g. gatepass, user, scan"
                   mono
                 />
-                <Badge variant="gold">10y / Permanent</Badge>
+                <Badge variant="purple">10y / Permanent</Badge>
               </div>
             </CardHeader>
             <CardBody style={{ padding: 0 }}>

@@ -21,6 +21,7 @@ import StatusBadge from '@/components/shared/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
 import AlertBanner from '@/components/ui/AlertBanner';
 import MessagingPanel from '@/components/shared/MessagingPanel';
+import { DoorStagger, DoorStaggerItem, ShutterLoader } from '@/components/motion';
 import useAuth from '@/hooks/useAuth';
 import useSocket from '@/hooks/useSocket';
 import { useToast } from '@/context/ToastContext';
@@ -405,58 +406,70 @@ export default function WardenDashboardPage() {
         )}
 
         {/* ── 1. KPI Strip ─────────────────────────────────────────────────── */}
-        <div className="od-kpi-grid">
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Pass Queue</span>
-              <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
-                {pendingCount}
-              </p>
-              <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                Awaiting warden review
-              </p>
-            </CardBody>
-          </Card>
+        <DoorStagger className="od-kpi-grid">
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Pass Queue</span>
+                <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
+                  {pendingCount}
+                </p>
+                <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                  Awaiting warden review
+                </p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
 
-          <Card>
-            <CardBody>
-              <span className="od-label-caps" style={{ color: 'var(--brand-accent)' }}>Late-Return Alerts</span>
-              <p
-                className="od-mono"
-                style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px', color: 'var(--state-danger-fg)' }}
-              >
-                {lateAlerts.length}
-              </p>
-              <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                Past scheduled return curfew
-              </p>
-            </CardBody>
-          </Card>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps" style={{ color: 'var(--state-danger-fg)' }}>Late-Return Alerts</span>
+                <p
+                  className="od-mono"
+                  style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px', color: 'var(--state-danger-fg)' }}
+                >
+                  {lateAlerts.length}
+                </p>
+                <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                  Past scheduled return curfew
+                </p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
 
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Pending Check-Ins / Vacates</span>
-              <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
-                {checkins.filter((c) => c.status === 'pending_assignment' || c.vacateRequested).length}
-              </p>
-              <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                Awaiting desk confirmation
-              </p>
-            </CardBody>
-          </Card>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Pending Check-Ins / Vacates</span>
+                <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
+                  {checkins.filter((c) => c.status === 'pending_assignment' || c.vacateRequested).length}
+                </p>
+                <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                  Awaiting desk confirmation
+                </p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
 
-          <Card>
-            <CardBody>
-              <span className="od-label-caps">Assigned Residents</span>
-              <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
-                {isLive ? students.length : 158}
-              </p>
-              <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
-                Active in your assigned wings
-              </p>
-            </CardBody>
-          </Card>
-        </div>
+          <DoorStaggerItem>
+            <Card>
+              <CardBody>
+                <span className="od-label-caps">Assigned Residents</span>
+                <p className="od-mono" style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, marginTop: '6px' }}>
+                  {isLive ? students.length : 158}
+                </p>
+                <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                  Active in your assigned wings
+                </p>
+              </CardBody>
+            </Card>
+          </DoorStaggerItem>
+        </DoorStagger>
+
+        {loading && passQueue.length === 0 && checkins.length === 0 && (
+          <ShutterLoader label="Syncing warden queues & late-return alerts…" rows={3} />
+        )}
 
         {/* ── 2. GatePass Approval Queue & Inspector ───────────────────────── */}
         <div className="od-dashboard-split">
@@ -610,7 +623,7 @@ export default function WardenDashboardPage() {
             <CardHeader>
               <div>
                 <CardTitle style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <AlertTriangle size={17} color="var(--brand-accent)" aria-hidden="true" />
+                  <AlertTriangle size={17} color="var(--state-danger-fg)" aria-hidden="true" />
                   Late-Return Alerts
                 </CardTitle>
                 <CardDescription>Students who have not scanned back in past curfew.</CardDescription>

@@ -23,6 +23,7 @@ import CountdownTimer from '@/components/shared/CountdownTimer';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import AlertBanner from '@/components/ui/AlertBanner';
 import EmptyState from '@/components/ui/EmptyState';
+import { ShutterLoader } from '@/components/motion';
 import useAuth from '@/hooks/useAuth';
 import useSocket, { useGridRoomSubscription } from '@/hooks/useSocket';
 import { useToast } from '@/context/ToastContext';
@@ -604,7 +605,9 @@ export default function StudentBedsPage() {
         {/* ── Grid + Selection / Lock Drawer ───────────────────────────────── */}
         <div className="od-dashboard-split">
           <div>
-            {filteredRooms.length === 0 ? (
+            {loading && filteredRooms.length === 0 ? (
+              <ShutterLoader label="Synchronizing live bed & room availability…" rows={4} />
+            ) : filteredRooms.length === 0 ? (
               <Card>
                 <EmptyState
                   icon={<BedDouble size={28} />}

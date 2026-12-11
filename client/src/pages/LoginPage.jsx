@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Divider from '@/components/ui/Divider';
 import Badge from '@/components/ui/Badge';
 import AlertBanner from '@/components/ui/AlertBanner';
+import { ThresholdReveal, DoorSwingPanel } from '@/components/motion';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -82,18 +83,20 @@ export default function LoginPage() {
           <Logo size="lg" theme="dark" href="/" />
         </div>
 
-        <div style={{ maxWidth: '34ch' }}>
-          <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: 'var(--space-3)' }}>
-            Unified Residential Authentication
-          </p>
-          <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
-            One ledger for beds, curfews, and campus gates.
-          </h2>
-          <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
-            Sign in with your university email to access role-scoped bed reservations, GatePass
-            approvals, or security gate verification.
-          </p>
-        </div>
+        <ThresholdReveal mode="mount" direction="left" duration={0.46}>
+          <div style={{ maxWidth: '34ch' }}>
+            <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: 'var(--space-3)' }}>
+              Unified Residential Authentication
+            </p>
+            <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
+              One ledger for beds, curfews, and campus gates.
+            </h2>
+            <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
+              Sign in with your university email to access role-scoped bed reservations, GatePass
+              approvals, or security gate verification.
+            </p>
+          </div>
+        </ThresholdReveal>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border-dark-hairline)', paddingTop: 'var(--space-5)' }}>
           <p className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--brand-primary-on-dark)' }}>
@@ -107,7 +110,7 @@ export default function LoginPage() {
 
       {/* Right Form Column */}
       <main className="od-auth-form-col">
-        <div className="od-auth-box">
+        <DoorSwingPanel hinge="right" className="od-auth-box">
           <div className="od-auth-mobile-bar">
             <Logo size="md" theme="light" href="/" />
             <Link to="/" className="od-btn od-btn--ghost od-btn--xs">
@@ -225,7 +228,7 @@ export default function LoginPage() {
               Create student account →
             </Link>
           </div>
-        </div>
+        </DoorSwingPanel>
       </main>
     </div>
   );

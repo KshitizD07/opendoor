@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import AlertBanner from '@/components/ui/AlertBanner';
 import { Card, CardBody } from '@/components/ui/Card';
+import { ThresholdReveal, DoorSwingPanel } from '@/components/motion';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -104,18 +105,20 @@ export default function RegisterPage() {
           <Logo size="lg" theme="dark" href="/" />
         </div>
 
-        <div style={{ maxWidth: '34ch' }}>
-          <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: 'var(--space-3)' }}>
-            Student Onboarding · Step 1
-          </p>
-          <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
-            Register your campus residential profile.
-          </h2>
-          <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
-            Newly registered accounts enter <span className="od-mono" style={{ color: 'var(--state-warning-dark-fg)' }}>pending_verification</span> until
-            your hostel warden reconciles your roll number against the university roster.
-          </p>
-        </div>
+        <ThresholdReveal mode="mount" direction="left" duration={0.46}>
+          <div style={{ maxWidth: '34ch' }}>
+            <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: 'var(--space-3)' }}>
+              Student Onboarding · Step 1
+            </p>
+            <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
+              Register your campus residential profile.
+            </h2>
+            <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
+              Newly registered accounts enter <span className="od-mono" style={{ color: 'var(--state-warning-dark-fg)' }}>pending_verification</span> until
+              your hostel warden reconciles your roll number against the university roster.
+            </p>
+          </div>
+        </ThresholdReveal>
 
         <div style={{ borderTop: '1px solid var(--border-dark-hairline)', paddingTop: 'var(--space-5)' }}>
           <p className="od-mono" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
@@ -126,7 +129,7 @@ export default function RegisterPage() {
 
       {/* Right Form Column */}
       <main className="od-auth-form-col">
-        <div className="od-auth-box" style={{ maxWidth: '480px' }}>
+        <DoorSwingPanel hinge="right" className="od-auth-box" style={{ maxWidth: '480px' }}>
           <div className="od-auth-mobile-bar" style={{ marginBottom: 'var(--space-6)' }}>
             <Logo size="md" theme="light" href="/" />
             <Link to="/login" className="od-btn od-btn--ghost od-btn--xs">
@@ -300,7 +303,7 @@ export default function RegisterPage() {
               </p>
             </>
           )}
-        </div>
+        </DoorSwingPanel>
       </main>
     </div>
   );

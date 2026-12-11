@@ -8,6 +8,7 @@ import Logo from '@/components/ui/Logo';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import AlertBanner from '@/components/ui/AlertBanner';
+import { ThresholdReveal, DoorSwingPanel } from '@/components/motion';
 
 export default function ForgotPasswordPage() {
   const { addToast } = useToast();
@@ -81,17 +82,19 @@ export default function ForgotPasswordPage() {
         <div>
           <Logo size="lg" theme="dark" href="/" />
         </div>
-        <div style={{ maxWidth: '34ch' }}>
-          <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: 'var(--space-3)' }}>
-            Credential Recovery
-          </p>
-          <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
-            Zero-trust password rotation with session invalidation.
-          </h2>
-          <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
-            Resetting your password revokes all active refresh tokens and increments your token version immediately.
-          </p>
-        </div>
+        <ThresholdReveal mode="mount" direction="left" duration={0.46}>
+          <div style={{ maxWidth: '34ch' }}>
+            <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: 'var(--space-3)' }}>
+              Credential Recovery
+            </p>
+            <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
+              Zero-trust password rotation with session invalidation.
+            </h2>
+            <p style={{ marginTop: 'var(--space-4)', color: 'var(--text-inverse-muted)', fontSize: 'var(--text-body-md)' }}>
+              Resetting your password revokes all active refresh tokens and increments your token version immediately.
+            </p>
+          </div>
+        </ThresholdReveal>
         <div style={{ borderTop: '1px solid var(--border-dark-hairline)', paddingTop: 'var(--space-5)' }}>
           <Link to="/login" style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
             ← Back to Sign In
@@ -100,7 +103,7 @@ export default function ForgotPasswordPage() {
       </aside>
 
       <main className="od-auth-form-col">
-        <div className="od-auth-box">
+        <DoorSwingPanel hinge="right" className="od-auth-box">
           <div className="od-auth-mobile-bar">
             <Logo size="md" theme="light" href="/" />
             <Link to="/login" className="od-btn od-btn--ghost od-btn--xs">
@@ -194,7 +197,7 @@ export default function ForgotPasswordPage() {
               </Link>
             </div>
           )}
-        </div>
+        </DoorSwingPanel>
       </main>
     </div>
   );

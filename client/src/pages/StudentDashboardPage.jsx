@@ -18,7 +18,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import Input from '@/components/ui/Input';
 import AlertBanner from '@/components/ui/AlertBanner';
-import Spinner from '@/components/ui/Spinner';
+import { ShutterLoader } from '@/components/motion';
 import StatusBadge from '@/components/shared/StatusBadge';
 import QRDisplay from '@/components/shared/QRDisplay';
 import CountdownTimer from '@/components/shared/CountdownTimer';
@@ -453,10 +453,7 @@ export default function StudentDashboardPage() {
 
             <CardBody>
               {loadingData && !activePass ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
-                  <Spinner size="sm" />
-                  <span>Syncing active GatePasses…</span>
-                </div>
+                <ShutterLoader label="Syncing active GatePasses…" rows={2} />
               ) : activePass ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-5)', alignItems: 'flex-start' }}>
                   <QRDisplay value={activePass.qrJti || activePass.id} label={activePass.qrJti} size="sm" />
@@ -481,7 +478,7 @@ export default function StudentDashboardPage() {
                           style={{
                             fontSize: 'var(--text-body-sm)',
                             fontWeight: 600,
-                            color: 'var(--brand-accent)',
+                            color: 'var(--brand-purple-deep)',
                             marginTop: '2px',
                           }}
                         >
@@ -533,10 +530,7 @@ export default function StudentDashboardPage() {
 
             <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               {loadingData && dues.length === 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
-                  <Spinner size="sm" />
-                  <span>Loading semester dues ledger…</span>
-                </div>
+                <ShutterLoader label="Loading semester dues ledger…" rows={3} />
               ) : dues.length === 0 ? (
                 <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-body-sm)' }}>
                   No dues or fines recorded on your account.
@@ -552,7 +546,7 @@ export default function StudentDashboardPage() {
                       padding: '10px 12px',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border-hairline)',
-                      backgroundColor: item.status === 'paid' || item.status === 'waived' ? 'var(--bg-surface)' : 'var(--brand-accent-tint)',
+                      backgroundColor: item.status === 'paid' || item.status === 'waived' ? 'var(--bg-surface)' : 'var(--brand-purple-tint)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
@@ -573,7 +567,7 @@ export default function StudentDashboardPage() {
                           <>
                             <Button
                               size="xs"
-                              variant="accent"
+                              variant="purple"
                               loading={busyId === item.id}
                               onClick={() => handlePayDue(item.id)}
                             >

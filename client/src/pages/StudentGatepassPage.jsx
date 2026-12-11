@@ -341,7 +341,7 @@ export default function StudentGatepassPage() {
               </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {rulesInfo.holidays.slice(0, 3).map((h) => (
-                  <Badge key={h.id} variant="gold" size="sm">
+                  <Badge key={h.id} variant="purple" size="sm">
                     {h.date}: {h.name}
                   </Badge>
                 ))}
@@ -428,7 +428,7 @@ export default function StudentGatepassPage() {
                           <span className="od-label-caps">Return Curfew</span>
                           <p
                             className="od-mono"
-                            style={{ fontSize: 'var(--text-body-sm)', fontWeight: 700, color: 'var(--brand-accent)', marginTop: '2px' }}
+                            style={{ fontSize: 'var(--text-body-sm)', fontWeight: 700, color: 'var(--brand-purple-deep)', marginTop: '2px' }}
                           >
                             {activePass.expectedReturnAt}
                           </p>

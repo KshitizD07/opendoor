@@ -15,6 +15,8 @@ import RoleShell from '@/components/layout/RoleShell';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import StatusBadge from '@/components/shared/StatusBadge';
+import { AnimatePresence } from 'framer-motion';
+import { DoorSwingPanel, ThresholdReveal } from '@/components/motion';
 import useAuth from '@/hooks/useAuth';
 import useSocket from '@/hooks/useSocket';
 import { useToast } from '@/context/ToastContext';
@@ -436,26 +438,27 @@ export default function GuardScannerPage() {
     <RoleShell allowedRole="guard">
       <div className="od-guard-hud">
         {/* ── HUD Header ───────────────────────────────────────────────────── */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'var(--space-4)',
-            paddingBottom: 'var(--space-5)',
-            marginBottom: 'var(--space-6)',
-            borderBottom: '1px solid var(--border-dark-hairline)',
-          }}
-        >
-          <div>
-            <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
-              Main Gate Security Terminal · {activeDeviceId}
-            </p>
-            <h1 className="od-heading-xl" style={{ color: 'var(--text-inverse)' }}>
-              Guard QR Scanner &amp; Roll Lookup HUD
-            </h1>
-          </div>
+        <ThresholdReveal mode="mount" direction="left" duration={0.36}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 'var(--space-4)',
+              paddingBottom: 'var(--space-5)',
+              marginBottom: 'var(--space-6)',
+              borderBottom: '1px solid var(--border-dark-hairline)',
+            }}
+          >
+            <div>
+              <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
+                Main Gate Security Terminal · {activeDeviceId}
+              </p>
+              <h1 className="od-heading-xl" style={{ color: 'var(--text-inverse)' }}>
+                Guard QR Scanner &amp; Roll Lookup HUD
+              </h1>
+            </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
             <label htmlFor="guard-device-id" className="od-sr-only">
@@ -495,6 +498,7 @@ export default function GuardScannerPage() {
             )}
           </div>
         </div>
+        </ThresholdReveal>
 
         {/* ── Main Scanner + Dead-Phone Lookup Grid ────────────────────────── */}
         <div className="od-dashboard-split">
@@ -506,7 +510,7 @@ export default function GuardScannerPage() {
                   <Button
                     type="button"
                     size="xs"
-                    variant={direction === 'exit' ? 'gold' : 'secondary'}
+                    variant={direction === 'exit' ? 'purple' : 'secondary'}
                     onClick={() => setDirection('exit')}
                   >
                     <ArrowUpRight size={13} aria-hidden="true" />
@@ -515,7 +519,7 @@ export default function GuardScannerPage() {
                   <Button
                     type="button"
                     size="xs"
-                    variant={direction === 'entry' ? 'gold' : 'secondary'}
+                    variant={direction === 'entry' ? 'purple' : 'secondary'}
                     onClick={() => setDirection('entry')}
                   >
                     <ArrowDownLeft size={13} aria-hidden="true" />
@@ -587,64 +591,71 @@ export default function GuardScannerPage() {
             </section>
 
             {/* Huge High-Contrast Verdict Banner */}
-            {verdictResult && (
-              <section
-                aria-live="polite"
-                className={`od-verdict-card ${
-                  verdictResult.verdict === 'ALLOW' ? 'od-verdict--allow' : 'od-verdict--deny'
-                }`}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    {verdictResult.verdict === 'ALLOW' ? (
-                      <CheckCircle2 size={32} color="var(--state-success-dark-fg)" aria-hidden="true" />
-                    ) : (
-                      <XCircle size={32} color="var(--state-danger-dark-fg)" aria-hidden="true" />
-                    )}
-                    <div>
-                      <p className="od-mono" style={{ fontSize: '12px', opacity: 0.9 }}>
-                        {verdictResult.action}
-                      </p>
-                      <h2 style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                        {verdictResult.verdict === 'ALLOW' ? `ALLOW GATE ${direction.toUpperCase()}` : 'DENY GATE PASSAGE'}
-                      </h2>
-                    </div>
-                  </div>
-                  <span className="od-mono" style={{ fontWeight: 700, fontSize: 'var(--text-body-md)' }}>
-                    {String(verdictResult.passId).slice(0, 14)}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    marginTop: 'var(--space-4)',
-                    paddingTop: 'var(--space-4)',
-                    borderTop: '1px solid rgba(255,255,255,0.16)',
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                    gap: 'var(--space-3)',
-                  }}
+            <AnimatePresence mode="wait">
+              {verdictResult && (
+                <DoorSwingPanel
+                  key={`${verdictResult.passId}-${verdictResult.action}`}
+                  hinge="left"
                 >
-                  <div>
-                    <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Student</span>
-                    <p style={{ fontWeight: 700 }}>{verdictResult.studentName}</p>
-                    <p className="od-mono" style={{ fontSize: '12px', opacity: 0.85 }}>{verdictResult.rollNumber}</p>
-                  </div>
-                  <div>
-                    <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Hostel &amp; Bed</span>
-                    <p className="od-mono" style={{ fontWeight: 600 }}>{verdictResult.hostelRoom}</p>
-                  </div>
-                  <div>
-                    <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Status / Window</span>
-                    <p className="od-mono" style={{ fontWeight: 600 }}>{verdictResult.validUntil}</p>
-                  </div>
-                </div>
+                  <section
+                    aria-live="polite"
+                    className={`od-verdict-card ${
+                      verdictResult.verdict === 'ALLOW' ? 'od-verdict--allow' : 'od-verdict--deny'
+                    }`}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        {verdictResult.verdict === 'ALLOW' ? (
+                          <CheckCircle2 size={32} color="var(--state-success-dark-fg)" aria-hidden="true" />
+                        ) : (
+                          <XCircle size={32} color="var(--state-danger-dark-fg)" aria-hidden="true" />
+                        )}
+                        <div>
+                          <p className="od-mono" style={{ fontSize: '12px', opacity: 0.9 }}>
+                            {verdictResult.action}
+                          </p>
+                          <h2 style={{ fontSize: 'var(--text-heading-xl)', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                            {verdictResult.verdict === 'ALLOW' ? `ALLOW GATE ${direction.toUpperCase()}` : 'DENY GATE PASSAGE'}
+                          </h2>
+                        </div>
+                      </div>
+                      <span className="od-mono" style={{ fontWeight: 700, fontSize: 'var(--text-body-md)' }}>
+                        {String(verdictResult.passId).slice(0, 14)}
+                      </span>
+                    </div>
 
-                <p style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-body-sm)', opacity: 0.92 }}>
-                  {verdictResult.reason}
-                </p>
-              </section>
-            )}
+                    <div
+                      style={{
+                        marginTop: 'var(--space-4)',
+                        paddingTop: 'var(--space-4)',
+                        borderTop: '1px solid rgba(255,255,255,0.16)',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                        gap: 'var(--space-3)',
+                      }}
+                    >
+                      <div>
+                        <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Student</span>
+                        <p style={{ fontWeight: 700 }}>{verdictResult.studentName}</p>
+                        <p className="od-mono" style={{ fontSize: '12px', opacity: 0.85 }}>{verdictResult.rollNumber}</p>
+                      </div>
+                      <div>
+                        <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Hostel &amp; Bed</span>
+                        <p className="od-mono" style={{ fontWeight: 600 }}>{verdictResult.hostelRoom}</p>
+                      </div>
+                      <div>
+                        <span className="od-label-caps" style={{ color: 'rgba(255,255,255,0.72)' }}>Status / Window</span>
+                        <p className="od-mono" style={{ fontWeight: 600 }}>{verdictResult.validUntil}</p>
+                      </div>
+                    </div>
+
+                    <p style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-body-sm)', opacity: 0.92 }}>
+                      {verdictResult.reason}
+                    </p>
+                  </section>
+                </DoorSwingPanel>
+              )}
+            </AnimatePresence>
 
             {/* Recent Scan Log */}
             <section className="od-guard-panel">
@@ -695,7 +706,7 @@ export default function GuardScannerPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
             <section className="od-guard-panel" style={{ height: 'fit-content' }}>
               <div style={{ marginBottom: 'var(--space-4)' }}>
-                <p className="od-label-caps" style={{ color: 'var(--brand-gold)', marginBottom: '4px' }}>
+                <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: '4px' }}>
                   Dead-Phone Fallback
                 </p>
                 <h2 className="od-heading-lg" style={{ color: 'var(--text-inverse)' }}>
@@ -718,7 +729,7 @@ export default function GuardScannerPage() {
                   placeholder="Enter Roll (e.g. 2026CS0412)"
                 />
                 {isLive && (
-                  <Button type="submit" size="sm" variant="gold" loading={lookupLoading}>
+                  <Button type="submit" size="sm" variant="purple" loading={lookupLoading}>
                     <Search size={14} aria-hidden="true" />
                     Lookup
                   </Button>
@@ -742,7 +753,7 @@ export default function GuardScannerPage() {
                       <span style={{ fontWeight: 700 }}>{lookupResult.student.fullName}</span>
                       <StatusBadge status={lookupResult.student.status} />
                     </div>
-                    <p className="od-mono" style={{ fontSize: '12px', color: 'var(--brand-gold)' }}>
+                    <p className="od-mono" style={{ fontSize: '12px', color: 'var(--brand-purple-hover)' }}>
                       {lookupResult.student.rollNumber} · {lookupResult.student.hostelName || 'Hostel'} · {lookupResult.student.bedCode || 'No Bed'}
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -795,7 +806,7 @@ export default function GuardScannerPage() {
             {/* Manual Override Form */}
             <section className="od-guard-panel">
               <div style={{ marginBottom: 'var(--space-3)' }}>
-                <p className="od-label-caps" style={{ color: 'var(--brand-accent)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <p className="od-label-caps" style={{ color: 'var(--state-warning-dark-fg)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <ShieldAlert size={13} aria-hidden="true" />
                   Audited Manual Override
                 </p>
@@ -822,7 +833,7 @@ export default function GuardScannerPage() {
                   placeholder="Mandatory reason (e.g. Phone dead; verified physical ID)"
                   aria-label="Manual override reason"
                 />
-                <Button type="submit" variant="accent" size="sm" loading={manualBusy}>
+                <Button type="submit" variant="purple" size="sm" loading={manualBusy}>
                   Record Manual {direction.toUpperCase()}
                 </Button>
               </form>
