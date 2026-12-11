@@ -7,19 +7,19 @@ const VARIANT_MAP = {
   info:    'od-badge--info',
   neutral: 'od-badge--neutral',
   primary: 'od-badge--primary',
+  purple:  'od-badge--purple',
   gold:    'od-badge--gold',
   accent:  'od-badge--accent',
   // Legacy compatibility aliases
   green:   'od-badge--success',
   blue:    'od-badge--info',
   muted:   'od-badge--neutral',
-  purple:  'od-badge--primary',
 };
 
 /**
  * Semantic status or category pill consuming CONTRACT/design-tokens.md § 3.3.
  *
- * @param {'success'|'warning'|'danger'|'info'|'neutral'|'primary'|'gold'|'accent'} [variant='neutral']
+ * @param {'success'|'warning'|'danger'|'info'|'neutral'|'primary'|'purple'|'gold'|'accent'} [variant='neutral']
  * @param {'sm'|'md'} [size='sm']
  * @param {boolean} [dot=false]
  */

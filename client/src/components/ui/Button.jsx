@@ -5,6 +5,7 @@ import Spinner from './Spinner';
 const VARIANT_CLASS = {
   primary:   'od-btn--primary',
   ink:       'od-btn--ink',
+  purple:    'od-btn--purple',
   gold:      'od-btn--gold',
   secondary: 'od-btn--secondary',
   ghost:     'od-btn--ghost',
@@ -24,7 +25,7 @@ const SIZE_CLASS = {
 /**
  * Shared Button primitive consuming tokens.css / primitives.css.
  *
- * @param {'primary'|'ink'|'gold'|'secondary'|'ghost'|'accent'|'danger'|'link'} [variant='primary']
+ * @param {'primary'|'ink'|'purple'|'gold'|'secondary'|'ghost'|'accent'|'danger'|'link'} [variant='primary']
  * @param {'xs'|'sm'|'md'|'lg'} [size='md']
  */
 const Button = forwardRef(function Button(

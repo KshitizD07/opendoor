@@ -48,40 +48,47 @@
   --text-mono-md: 0.875rem;
   --lh-mono-md: 1.4;
 
-  /* ── 3. Light Editorial Surfaces & Dark Architectural Stages ────────────── */
-  --bg-canvas: #FAF8F4;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F2EEE5;
+  /* ── 3. Sand Beige Surfaces & Obsidian Architectural Stages ────────────── */
+  --bg-canvas: #F3ECE0;
+  --bg-surface: #FBF8F2;
+  --bg-subtle: #E7DEC9;
 
   --bg-stage: #0B0E11;
-  --bg-stage-elevated: #141920;
-  --bg-stage-subtle: #1C232D;
+  --bg-stage-elevated: #13181E;
+  --bg-stage-subtle: #1B222A;
   --bg-ink: #0B0E11;
 
-  --text-primary: #0B0E11;
-  --text-secondary: #48505B;
-  --text-muted: #646D78;
-  --text-inverse: #FAF8F4;
-  --text-inverse-muted: #9AA4B2;
+  --text-primary: #0D1612;
+  --text-secondary: #3D4A43;
+  --text-muted: #5C6760;
+  --text-inverse: #F5F0E6;
+  --text-inverse-muted: #9BA5B2;
 
-  --border-hairline: #E4DFD4;
-  --border-strong: #C9C1B2;
-  --border-dark-hairline: #242C37;
-  --border-focus: #0F4C3A;
+  --border-hairline: #D8CCB5;
+  --border-strong: #BFB094;
+  --border-dark-hairline: #232B35;
+  --border-focus: #7C3AED;
 
-  /* ── 4. Brand & Luxury Accent Tokens ────────────────────────────────────── */
-  --brand-primary: #0F4C3A;
-  --brand-primary-hover: #0A382A;
-  --brand-primary-tint: #E6F0EC;
-  --brand-primary-on-dark: #34B38A;
+  /* ── 4. Brand Tokens: Forest Green + Electric Purple ────────────────────── */
+  --brand-primary: #114B38;
+  --brand-primary-hover: #0B3728;
+  --brand-primary-tint: #DFEBE5;
+  --brand-primary-on-dark: #34D399;
 
-  --brand-gold: #C8A45D;
-  --brand-gold-hover: #D8B774;
-  --brand-gold-deep: #876627;
-  --brand-gold-tint: #F7F1E3;
+  --brand-purple: #A855F7;
+  --brand-purple-hover: #C084FC;
+  --brand-purple-deep: #6D28D9;
+  --brand-purple-tint: #EDE4FF;
 
-  --brand-accent: #B84A27;
-  --brand-accent-tint: #FDF0EC;
+  /* Compatibility aliases mapped to Electric Purple so existing variants stay consistent */
+  --brand-gold: var(--brand-purple);
+  --brand-gold-hover: var(--brand-purple-hover);
+  --brand-gold-deep: var(--brand-purple-deep);
+  --brand-gold-tint: var(--brand-purple-tint);
+
+  --brand-accent: var(--brand-purple-deep);
+  --brand-accent-hover: #5B21B6;
+  --brand-accent-tint: var(--brand-purple-tint);
 
   /* ── 5. Semantic & Domain State Tokens (Light + Dark Stage) ─────────────── */
   --state-success-bg: #E3F5EB;
@@ -104,10 +111,10 @@
   --state-info-dark-bg: #132638;
   --state-info-dark-fg: #6BB9F0;
 
-  --state-neutral-bg: #F2EEE5;
-  --state-neutral-fg: #48505B;
-  --state-neutral-dark-bg: #1C232D;
-  --state-neutral-dark-fg: #9AA4B2;
+  --state-neutral-bg: #E7DEC9;
+  --state-neutral-fg: #3D4A43;
+  --state-neutral-dark-bg: #1B222A;
+  --state-neutral-dark-fg: #9BA5B2;
 
   /* ── 6. Spacing Scale (4px base) ────────────────────────────────────────── */
   --space-1: 4px;
@@ -159,7 +166,7 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-disabled: var(--text-muted);
   --color-border: var(--border-hairline);
-  --color-border-focus: rgba(15, 76, 58, 0.25);
+  --color-border-focus: rgba(124, 58, 237, 0.28);
   --color-bg: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --shadow-sm: none;

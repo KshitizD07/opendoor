@@ -10,7 +10,7 @@
 }
 
 .od-landing-hero--stage {
-  background: radial-gradient(circle at 75% 22%, #141920 0%, #0B0E11 65%);
+  background: radial-gradient(circle at 75% 22%, #13181E 0%, #0B0E11 65%);
   color: var(--text-inverse);
   border-bottom: 1px solid var(--border-dark-hairline);
 }
@@ -40,7 +40,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding-top: var(--space-4);
-  border-top: 1px solid rgba(200, 164, 93, 0.38);
+  border-top: 1px solid rgba(168, 85, 247, 0.42);
   min-width: 0;
 }
 
@@ -59,7 +59,7 @@
   justify-content: space-between;
   gap: 8px 12px;
   padding: 8px 10px;
-  background-color: rgba(20, 25, 32, 0.78);
+  background-color: rgba(19, 24, 30, 0.82);
   border: 1px solid var(--border-dark-hairline);
   border-radius: var(--radius-sm);
 }
@@ -495,8 +495,8 @@
 }
 
 .od-dark-stage .od-btn--secondary:hover:not(:disabled) {
-  background-color: #242D39;
-  border-color: rgba(200, 164, 93, 0.45);
+  background-color: #212933;
+  border-color: rgba(168, 85, 247, 0.48);
 }
 
 .od-dark-stage .od-btn--ghost {
@@ -522,8 +522,8 @@
 }
 
 .od-guard-hud .od-btn--secondary:hover:not(:disabled) {
-  background-color: #242D39;
-  border-color: rgba(200, 164, 93, 0.45);
+  background-color: #212933;
+  border-color: rgba(168, 85, 247, 0.48);
 }
 
 @media (min-width: 768px) {
@@ -553,8 +553,8 @@
 
 .od-guard-input:focus {
   outline: none;
-  border-color: var(--brand-gold);
-  box-shadow: 0 0 0 3px rgba(200, 164, 93, 0.22);
+  border-color: var(--brand-purple);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
 }
 
 .od-verdict-card {

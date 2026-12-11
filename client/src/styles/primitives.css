@@ -54,15 +54,15 @@
 
 .od-logo--light .od-logo-open { color: var(--text-primary); }
 .od-logo--light .od-logo-door { color: var(--brand-primary); font-style: italic; }
-.od-logo--light .od-logo-mark { color: var(--brand-primary); background: var(--brand-primary-tint); border-color: rgba(15, 76, 58, 0.25); }
+.od-logo--light .od-logo-mark { color: var(--brand-primary); background: var(--brand-primary-tint); border-color: rgba(17, 75, 56, 0.28); }
 
 .od-logo--ink .od-logo-open { color: var(--text-primary); }
-.od-logo--ink .od-logo-door { color: var(--brand-accent); font-style: italic; }
+.od-logo--ink .od-logo-door { color: var(--brand-purple-deep); font-style: italic; }
 .od-logo--ink .od-logo-mark { color: var(--text-primary); background: var(--bg-subtle); border-color: var(--border-strong); }
 
 .od-logo--dark .od-logo-open { color: var(--text-inverse); }
-.od-logo--dark .od-logo-door { color: var(--brand-gold); font-style: italic; }
-.od-logo--dark .od-logo-mark { color: var(--brand-gold); background: rgba(200, 164, 93, 0.12); border-color: rgba(200, 164, 93, 0.35); }
+.od-logo--dark .od-logo-door { color: var(--brand-purple); font-style: italic; }
+.od-logo--dark .od-logo-mark { color: var(--brand-purple); background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.38); }
 
 /* ── Button ───────────────────────────────────────────────────────────────── */
 .od-btn {
@@ -139,14 +139,17 @@
   background-color: var(--bg-stage-subtle);
 }
 
-.od-btn--gold {
-  background-color: var(--brand-gold);
-  color: var(--bg-stage);
-  border-color: var(--brand-gold);
+.od-btn--gold,
+.od-btn--purple {
+  background-color: var(--brand-purple);
+  color: #FFFFFF;
+  border-color: var(--brand-purple);
 }
-.od-btn--gold:hover:not(:disabled) {
-  background-color: var(--brand-gold-hover);
-  border-color: var(--brand-gold-hover);
+.od-btn--gold:hover:not(:disabled),
+.od-btn--purple:hover:not(:disabled) {
+  background-color: var(--brand-purple-hover);
+  border-color: var(--brand-purple-hover);
+  color: var(--bg-stage);
 }
 
 .od-btn--secondary {
@@ -169,11 +172,11 @@
 }
 
 .od-btn--accent {
-  background-color: var(--brand-accent);
+  background-color: var(--brand-purple-deep);
   color: #FFFFFF;
 }
 .od-btn--accent:hover:not(:disabled) {
-  background-color: #95391C;
+  background-color: var(--brand-accent-hover);
 }
 
 .od-btn--danger {
@@ -363,15 +366,17 @@
   color: var(--brand-primary);
 }
 
-.od-badge--gold {
-  background-color: var(--brand-gold-tint);
-  color: var(--brand-gold-deep);
-  border-color: rgba(135, 102, 39, 0.25);
+.od-badge--gold,
+.od-badge--purple {
+  background-color: var(--brand-purple-tint);
+  color: var(--brand-purple-deep);
+  border-color: rgba(109, 40, 217, 0.25);
 }
 
 .od-badge--accent {
-  background-color: var(--brand-accent-tint);
-  color: var(--brand-accent);
+  background-color: var(--brand-purple-tint);
+  color: var(--brand-purple-deep);
+  border-color: rgba(109, 40, 217, 0.25);
 }
 
 /* Dark Stage Semantic Badge Overrides (WCAG AA+ on #0B0E11 / #141920) */
@@ -439,10 +444,15 @@
 .od-guard-hud .od-badge--gold,
 .od-card--ink .od-badge--gold,
 .od-card--stage .od-badge--gold,
-.od-shell-sidebar--dark .od-badge--gold {
-  background-color: rgba(200, 164, 93, 0.14);
-  color: var(--brand-gold);
-  border-color: rgba(200, 164, 93, 0.35);
+.od-shell-sidebar--dark .od-badge--gold,
+.od-dark-stage .od-badge--purple,
+.od-guard-hud .od-badge--purple,
+.od-card--ink .od-badge--purple,
+.od-card--stage .od-badge--purple,
+.od-shell-sidebar--dark .od-badge--purple {
+  background-color: rgba(168, 85, 247, 0.16);
+  color: #D8B4FE;
+  border-color: rgba(168, 85, 247, 0.38);
 }
 
 /* ── Card ─────────────────────────────────────────────────────────────────── */
@@ -830,9 +840,9 @@
 
 .od-shell-sidebar--dark .od-sidebar .od-nav-link--active,
 .od-shell-sidebar--dark .od-drawer-panel .od-nav-link--active {
-  background-color: rgba(200, 164, 93, 0.14);
-  color: var(--brand-gold);
-  border-left-color: var(--brand-gold);
+  background-color: rgba(168, 85, 247, 0.14);
+  color: #D8B4FE;
+  border-left-color: var(--brand-purple);
 }
 
 .od-shell-sidebar--dark .od-sidebar-footer p {
@@ -847,7 +857,7 @@
 }
 
 .od-shell-sidebar--dark .od-btn--secondary:hover:not(:disabled) {
-  border-color: rgba(200, 164, 93, 0.45);
+  border-color: rgba(168, 85, 247, 0.45);
 }
 
 .od-shell-sidebar--dark .od-btn--ghost {
@@ -940,7 +950,7 @@
   top: 0;
   z-index: 30;
   height: 64px;
-  background-color: rgba(250, 248, 244, 0.94);
+  background-color: rgba(243, 236, 224, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-hairline);
 }
