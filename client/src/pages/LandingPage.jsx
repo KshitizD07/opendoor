@@ -34,7 +34,7 @@ const DOOR_DIRECTORY = [
   },
   {
     title: 'Gate Scanner',
-    description: 'Verify signed QR passes in under 2 seconds—with roll lookup and offline sync.',
+    description: 'Verify signed QR passes in under 2 seconds-with roll lookup and offline sync.',
     href: '/guard/scanner',
   },
 ];

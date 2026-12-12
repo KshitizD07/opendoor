@@ -540,7 +540,7 @@ export default function AdminDashboardPage() {
         {!isLive && (
           <AlertBanner
             variant="info"
-            title="Offline Preview Mode — Live Super Admin Session Required"
+            title="Offline Preview Mode - Live Super Admin Session Required"
             action={
               <Link to="/login" className="od-btn od-btn--secondary od-btn--xs">
                 Sign in with Super Admin + TOTP
@@ -959,7 +959,7 @@ export default function AdminDashboardPage() {
                     <TableRow key={h.id}>
                       <TableCell label="Name" mono>{h.name}</TableCell>
                       <TableCell label="Type">{h.type}</TableCell>
-                      <TableCell label="Address">{h.address ?? '—'}</TableCell>
+                      <TableCell label="Address">{h.address ?? '-'}</TableCell>
                       <TableCell label="Occupancy" mono>{h.occupied ?? 0}/{h.capacity ?? 0}</TableCell>
                     </TableRow>
                   ))}

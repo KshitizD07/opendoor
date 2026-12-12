@@ -10,7 +10,7 @@ import Button from '@/components/ui/Button';
 import Logo from '@/components/ui/Logo';
 
 /**
- * Forgot password — email submission step.
+ * Forgot password - email submission step.
  * Sends a reset link to the provided email.
  */
 export function ForgotPasswordForm() {

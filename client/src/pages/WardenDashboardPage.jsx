@@ -110,15 +110,15 @@ export default function WardenDashboardPage() {
         const mapped = gpRows.map((g) => ({
           id: g.id,
           studentName: g.studentName || 'Student',
-          rollNumber: g.rollNumber || '—',
-          room: g.bedCode || g.hostelName || '—',
+          rollNumber: g.rollNumber || '-',
+          room: g.bedCode || g.hostelName || '-',
           destination: g.destination || g.reason || 'Campus Exit',
           reason: g.reason,
-          departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '—',
+          departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '-',
           expectedReturnAt: g.requestedReturnAt || g.approvedReturnAt || g.expectedReturnAt || '',
           expectedReturnDisplay: (g.requestedReturnAt || g.approvedReturnAt || g.expectedReturnAt)
             ? new Date(g.requestedReturnAt || g.approvedReturnAt || g.expectedReturnAt).toLocaleString()
-            : '—',
+            : '-',
           submittedAt: g.createdAt ? new Date(g.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
           status: g.status,
           lateFlags: 0,
@@ -137,8 +137,8 @@ export default function WardenDashboardPage() {
           bkRows.map((b) => ({
             id: b.id,
             studentName: b.studentName || 'Student',
-            rollNumber: b.rollNumber || '—',
-            bedCode: b.bedCode || b.roomNumber || '—',
+            rollNumber: b.rollNumber || '-',
+            bedCode: b.bedCode || b.roomNumber || '-',
             paymentRef: b.paymentRef || 'Captured',
             paidAmount: Math.round((b.paidAmountPaise ?? 0) / 100),
             status: b.status,
@@ -181,7 +181,7 @@ export default function WardenDashboardPage() {
         {
           id: evt.gatepassId,
           studentName: evt.student?.fullName || 'Student',
-          rollNumber: evt.student?.rollNumber || '—',
+          rollNumber: evt.student?.rollNumber || '-',
           room: evt.student?.roomCode || 'Hostel',
           expectedReturnAt: 'Overdue',
           overdueBy: `${evt.minutesLate ?? 15}m`,

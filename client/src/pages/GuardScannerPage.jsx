@@ -159,9 +159,9 @@ export default function GuardScannerPage() {
         setScanHistory(
           data.recentScans.slice(0, 8).map((s) => ({
             id: s.id,
-            time: s.scannedAt ? new Date(s.scannedAt).toLocaleTimeString('en-GB', { hour12: false }) : '—',
+            time: s.scannedAt ? new Date(s.scannedAt).toLocaleTimeString('en-GB', { hour12: false }) : '-',
             student: s.studentName || s.studentId?.slice(0, 8) || 'Resident',
-            roll: s.rollNumber || '—',
+            roll: s.rollNumber || '-',
             verdict: s.syncStatus === 'synced' && !s.replayFlagged ? 'ALLOW' : 'DENY',
             detail: `${String(s.direction || '').toUpperCase()} · ${s.mode} · ${s.syncStatus}`,
           }))
@@ -218,8 +218,8 @@ export default function GuardScannerPage() {
         passId: claims?.sub || 'REVOKED',
         qrJti: jti,
         studentName: 'Offline Pre-Check',
-        rollNumber: '—',
-        hostelRoom: '—',
+        rollNumber: '-',
+        hostelRoom: '-',
         validUntil: claims?.validUntil ? new Date(claims.validUntil).toLocaleString() : 'Revoked',
         reason: 'Pass JTI matches local revokedJtis cache.',
       };
@@ -232,8 +232,8 @@ export default function GuardScannerPage() {
         passId: claims?.sub || 'EXPIRED',
         qrJti: jti,
         studentName: 'Offline Pre-Check',
-        rollNumber: '—',
-        hostelRoom: '—',
+        rollNumber: '-',
+        hostelRoom: '-',
         validUntil: new Date(claims.exp * 1000).toLocaleString(),
         reason: 'Signed QR JWT expiry timestamp has passed.',
       };
@@ -245,7 +245,7 @@ export default function GuardScannerPage() {
       passId: claims?.sub || 'OFFLINE-PASS',
       qrJti: jti,
       studentName: 'Offline Verification Queued',
-      rollNumber: '—',
+      rollNumber: '-',
       hostelRoom: 'Will reconcile on sync',
       validUntil: claims?.validUntil ? new Date(claims.validUntil).toLocaleString() : 'Queued',
       reason: 'Queued in localStorage for central anti-replay batch sync.',
@@ -268,9 +268,9 @@ export default function GuardScannerPage() {
         passId: 'UNKNOWN',
         qrJti: raw,
         studentName: 'Unverified Payload',
-        rollNumber: '—',
-        hostelRoom: '—',
-        validUntil: '—',
+        rollNumber: '-',
+        hostelRoom: '-',
+        validUntil: '-',
         reason: 'JWT signature mismatch or unknown qr_jti. Hold at gate and verify roll ID.',
       };
       setVerdictResult(matched);
@@ -318,10 +318,10 @@ export default function GuardScannerPage() {
         setVerdictResult({
           verdict: result.verdict,
           action: result.reason || result.syncStatus,
-          passId: result.scan?.gatepassId || result.gatepassId || '—',
+          passId: result.scan?.gatepassId || result.gatepassId || '-',
           qrJti: decodeJwtPayloadUnsafe(raw)?.jti || raw.slice(0, 18),
           studentName: result.student?.fullName || result.scan?.studentName || 'Student Verified',
-          rollNumber: result.student?.rollNumber || result.scan?.rollNumber || '—',
+          rollNumber: result.student?.rollNumber || result.scan?.rollNumber || '-',
           hostelRoom: result.student?.roomCode || 'Campus Resident',
           validUntil: result.nextGatepassStatus ? `Next status: ${result.nextGatepassStatus}` : result.syncStatus,
           reason: result.replayFlagged

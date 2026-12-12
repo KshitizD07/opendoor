@@ -368,8 +368,8 @@ export default function ProfileSettingsPage() {
         </Card>
 
         <div className="od-mono" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-6)', fontSize: '12px', color: 'var(--text-secondary)' }}>
-          <span>Created: {profile.createdAt ? new Date(profile.createdAt).toLocaleString() : '—'}</span>
-          <span>Updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleString() : '—'}</span>
+          <span>Created: {profile.createdAt ? new Date(profile.createdAt).toLocaleString() : '-'}</span>
+          <span>Updated: {profile.updatedAt ? new Date(profile.updatedAt).toLocaleString() : '-'}</span>
         </div>
       </div>
     </RoleShell>

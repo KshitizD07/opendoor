@@ -36,7 +36,7 @@ export default function ForgotPasswordPage() {
     } catch (err) {
       const offline = !err.status || err.status >= 500;
       const msg = offline
-        ? 'Campus API is unreachable right now. Password recovery requires a live backend connection—please retry once online.'
+        ? 'Campus API is unreachable right now. Password recovery requires a live backend connection-please retry once online.'
         : err.message || 'Unable to issue reset token.';
       setErrorTone(offline ? 'warning' : 'danger');
       setError(msg);

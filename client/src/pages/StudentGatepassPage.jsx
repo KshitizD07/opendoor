@@ -93,11 +93,11 @@ export default function StudentGatepassPage() {
           bedCode: user.bedCode ?? 'Assigned Bed',
           destination: g.destination || g.reason,
           reason: g.reason,
-          departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '—',
+          departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '-',
           expectedReturnAt:
             g.approvedReturnAt || g.expectedReturnAt
               ? new Date(g.approvedReturnAt || g.expectedReturnAt).toLocaleString()
-              : '—',
+              : '-',
           expiresAt: g.validUntil || g.expectedReturnAt || null,
           status: g.status,
           version: g.version ?? 1,
@@ -179,7 +179,7 @@ export default function StudentGatepassPage() {
       try {
         const { data } = await api.post(API.GATEPASSES.BASE, {
           destination: form.destination.trim(),
-          reason: `${form.destination.trim()} — ${form.reason.trim()}`,
+          reason: `${form.destination.trim()} - ${form.reason.trim()}`,
           expectedExitAt: new Date(form.expectedExitAt).toISOString(),
           expectedReturnAt: new Date(form.expectedReturnAt).toISOString(),
           force: form.force,

@@ -118,11 +118,11 @@ export default function StudentDashboardPage() {
           gpList.map((g) => ({
             ...g,
             destination: g.destination || g.reason || 'Campus Exit',
-            departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '—',
+            departureAt: g.expectedExitAt ? new Date(g.expectedExitAt).toLocaleString() : '-',
             expectedReturnAt:
               g.approvedReturnAt || g.expectedReturnAt
                 ? new Date(g.approvedReturnAt || g.expectedReturnAt).toLocaleString()
-                : '—',
+                : '-',
             expiresAt: g.validUntil || g.expectedReturnAt || null,
           }))
         );
@@ -137,7 +137,7 @@ export default function StudentDashboardPage() {
             amount: Math.round((d.amountPaise ?? 0) / 100),
             status: d.status,
             disputeStatus: d.disputeStatus ?? 'none',
-            dueDate: d.dueDate ? String(d.dueDate).slice(0, 10) : '—',
+            dueDate: d.dueDate ? String(d.dueDate).slice(0, 10) : '-',
             reference: d.disputeStatus && d.disputeStatus !== 'none' ? `Dispute: ${d.disputeStatus}` : d.type,
           }))
         );

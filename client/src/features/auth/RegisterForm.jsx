@@ -93,7 +93,7 @@ export function RegisterForm() {
             Join your<br />hostel community.
           </h2>
           <p className="text-white/50 text-[15px] leading-relaxed max-w-[22ch]">
-            Create your account — a warden will verify you shortly.
+            Create your account - a warden will verify you shortly.
           </p>
         </div>
         <p className="relative text-white/35 text-xs flex items-center gap-2">
@@ -117,7 +117,7 @@ export function RegisterForm() {
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {/* University ID + Roll Number — side by side */}
+            {/* University ID + Roll Number - side by side */}
             <div className="grid grid-cols-2 gap-3">
               <Input
                 label="University ID"
@@ -172,7 +172,7 @@ export function RegisterForm() {
               required
             />
 
-            {/* Phone + Gender — side by side */}
+            {/* Phone + Gender - side by side */}
             <div className="grid grid-cols-2 gap-3">
               <Input
                 label="Phone (optional)"

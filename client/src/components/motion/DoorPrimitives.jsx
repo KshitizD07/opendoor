@@ -9,7 +9,7 @@ import {
 import { cn } from '@/lib/cn';
 
 /**
- * Architectural door motion curves — decisive opening, silky GPU deceleration.
+ * Architectural door motion curves - decisive opening, silky GPU deceleration.
  */
 export const DOOR_EASE = [0.16, 1, 0.3, 1];
 

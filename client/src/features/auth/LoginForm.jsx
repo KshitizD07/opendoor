@@ -11,7 +11,7 @@ import Button from '@/components/ui/Button';
 import Logo from '@/components/ui/Logo';
 
 /**
- * Login form — split-screen layout.
+ * Login form - split-screen layout.
  * Left: deep brand panel with tagline.
  * Right: clean inline form (not wrapped in a card).
  */
@@ -95,7 +95,7 @@ export function LoginForm() {
             Your hostel,<br />in your hands.
           </h2>
           <p className="text-white/50 text-[15px] leading-relaxed max-w-[22ch]">
-            Bookings, gate passes, dues — managed from one place.
+            Bookings, gate passes, dues - managed from one place.
           </p>
         </div>
 
