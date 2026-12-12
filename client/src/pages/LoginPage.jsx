@@ -85,7 +85,7 @@ export default function LoginPage() {
 
         <ThresholdReveal mode="mount" direction="left" duration={0.46}>
           <div style={{ maxWidth: '34ch' }}>
-            <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: 'var(--space-3)' }}>
+            <p className="od-label-caps" style={{ color: 'var(--brand-brass-hover)', marginBottom: 'var(--space-3)' }}>
               Unified Residential Authentication
             </p>
             <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>

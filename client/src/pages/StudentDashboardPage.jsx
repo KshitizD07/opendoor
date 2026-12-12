@@ -478,7 +478,7 @@ export default function StudentDashboardPage() {
                           style={{
                             fontSize: 'var(--text-body-sm)',
                             fontWeight: 600,
-                            color: 'var(--brand-purple-deep)',
+                            color: 'var(--brand-brass-deep)',
                             marginTop: '2px',
                           }}
                         >
@@ -546,7 +546,7 @@ export default function StudentDashboardPage() {
                       padding: '10px 12px',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border-hairline)',
-                      backgroundColor: item.status === 'paid' || item.status === 'waived' ? 'var(--bg-surface)' : 'var(--brand-purple-tint)',
+                      backgroundColor: item.status === 'paid' || item.status === 'waived' ? 'var(--bg-surface)' : 'var(--brand-brass-tint)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap' }}>

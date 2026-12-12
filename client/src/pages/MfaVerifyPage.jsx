@@ -56,7 +56,7 @@ export default function MfaVerifyPage() {
         </div>
         <ThresholdReveal mode="mount" direction="left" duration={0.46}>
           <div style={{ maxWidth: '34ch' }}>
-            <p className="od-label-caps" style={{ color: 'var(--brand-purple-hover)', marginBottom: 'var(--space-3)' }}>
+            <p className="od-label-caps" style={{ color: 'var(--brand-brass-hover)', marginBottom: 'var(--space-3)' }}>
               Super Admin Two-Factor Gate
             </p>
             <h2 className="od-display-lg" style={{ color: 'var(--text-inverse)' }}>
@@ -84,7 +84,7 @@ export default function MfaVerifyPage() {
           </div>
 
           <div style={{ marginBottom: 'var(--space-6)' }}>
-            <span className="od-label-caps" style={{ color: 'var(--brand-purple-deep)' }}>
+            <span className="od-label-caps" style={{ color: 'var(--brand-brass-deep)' }}>
               {email}
             </span>
             <h1 className="od-heading-xl" style={{ marginTop: '4px' }}>

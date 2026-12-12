@@ -375,9 +375,10 @@ export default function StudentGatepassPage() {
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                   {['approved', 'active'].includes(activePass.status) && (
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="secondary"
                       onClick={() => setShowExtensionBox((s) => !s)}
+                      style={{ minHeight: '44px' }}
                     >
                       <CalendarClock size={14} aria-hidden="true" />
                       Request Extension
@@ -385,10 +386,11 @@ export default function StudentGatepassPage() {
                   )}
                   {['pending', 'approved'].includes(activePass.status) && (
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="danger"
                       loading={submitting}
                       onClick={() => handleCancelPass(activePass.id)}
+                      style={{ minHeight: '44px' }}
                     >
                       <XCircle size={14} aria-hidden="true" />
                       Cancel Pass
@@ -428,7 +430,7 @@ export default function StudentGatepassPage() {
                           <span className="od-label-caps">Return Curfew</span>
                           <p
                             className="od-mono"
-                            style={{ fontSize: 'var(--text-body-sm)', fontWeight: 700, color: 'var(--brand-purple-deep)', marginTop: '2px' }}
+                            style={{ fontSize: 'var(--text-body-sm)', fontWeight: 700, color: 'var(--brand-brass-deep)', marginTop: '2px' }}
                           >
                             {activePass.expectedReturnAt}
                           </p>
@@ -457,7 +459,7 @@ export default function StudentGatepassPage() {
 
                       {qrData?.qrToken && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <Button size="xs" variant="secondary" onClick={() => handleCopyToken(qrData.qrToken)}>
+                          <Button size="sm" variant="secondary" onClick={() => handleCopyToken(qrData.qrToken)} style={{ minHeight: '44px' }}>
                             <Copy size={12} aria-hidden="true" />
                             Copy Signed QR JWT (v{qrData.version})
                           </Button>
