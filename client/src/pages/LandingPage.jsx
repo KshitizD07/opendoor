@@ -19,22 +19,22 @@ import { HOSTEL_BLOCKS } from '@/lib/demoData';
 const DOOR_DIRECTORY = [
   {
     title: 'Resident Dashboard',
-    description: 'Room assignment, active passes, and semester fee receipts in one view.',
+    description: 'Check your room assignment, active QR gate passes, and semester fee receipts.',
     href: '/student/dashboard',
   },
   {
     title: 'Bed & Room Grid',
-    description: 'Browse wing availability across floors and hold a bed for ten minutes.',
+    description: 'Inspect live floor-by-floor availability and lock your bed for 10 minutes.',
     href: '/student/beds',
   },
   {
     title: 'Warden Desk',
-    description: 'Review leave requests, adjust curfew times, and confirm physical check-ins.',
+    description: 'Approve leave requests, enforce curfew windows, and verify physical check-ins.',
     href: '/warden/dashboard',
   },
   {
     title: 'Gate Scanner',
-    description: 'Verify QR passes at the main gate with roll lookup and offline logging.',
+    description: 'Verify signed QR passes in under 2 seconds—with roll lookup and offline sync.',
     href: '/guard/scanner',
   },
 ];
@@ -158,7 +158,7 @@ export default function LandingPage() {
 
                 <MaskedLineReveal mode="mount" delay={0.78} duration={0.72}>
                   <p className="od-hero-lead">
-                    Bed booking, warden check-ins, fee reconciliation, and cryptographic QR gate passes in one auditable campus ledger.
+                    Zero paper registers. Lock a hostel bed in 10 minutes, clear warden check-ins, and scan offline-ready QR gate passes in one auditable campus ledger.
                   </p>
                 </MaskedLineReveal>
 
