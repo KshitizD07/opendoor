@@ -515,20 +515,24 @@ export default function GuardScannerPage() {
               </CardHeader>
 
               <CardBody style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                   <Button
                     type="button"
-                    size="xs"
+                    size="md"
+                    aria-pressed={direction === 'exit'}
                     variant={direction === 'exit' ? 'ink' : 'secondary'}
                     onClick={() => setDirection('exit')}
+                    style={{ minHeight: '44px', minWidth: '84px' }}
                   >
                     EXIT
                   </Button>
                   <Button
                     type="button"
-                    size="xs"
+                    size="md"
+                    aria-pressed={direction === 'entry'}
                     variant={direction === 'entry' ? 'ink' : 'secondary'}
                     onClick={() => setDirection('entry')}
+                    style={{ minHeight: '44px', minWidth: '84px' }}
                   >
                     ENTRY
                   </Button>
@@ -537,7 +541,7 @@ export default function GuardScannerPage() {
                     value={gateName}
                     onChange={(e) => setGateName(e.target.value)}
                     className="od-select"
-                    style={{ width: 'auto', minHeight: '32px', paddingBlock: '4px', fontSize: '12px' }}
+                    style={{ width: 'auto', minHeight: '44px', paddingBlock: '8px', fontSize: 'var(--text-body-sm)' }}
                   >
                     <option value="Main North Gate">Main North Gate</option>
                     <option value="South Pedestrian Gate">South Pedestrian Gate</option>
