@@ -510,7 +510,22 @@ export default function StudentGatepassPage() {
                   )}
                 </>
               ) : (
-                <p style={{ color: 'var(--text-secondary)' }}>Submit your first GatePass request using the form.</p>
+                <div
+                  style={{
+                    padding: 'var(--space-5)',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px dashed var(--border-strong)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 'var(--space-2)',
+                  }}
+                >
+                  <p style={{ fontWeight: 600, color: 'var(--text-primary)' }}>No active GatePass yet</p>
+                  <p style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-secondary)' }}>
+                    Submit your destination and return curfew in the form. Once approved by your Hostel Warden, your signed QR pass will appear here for instant gate scanning.
+                  </p>
+                </div>
               )}
             </CardBody>
           </Card>
