@@ -1,0 +1,21 @@
+Session Log: UI/UX Polish, Typography & E2E Verification
+Date: 2026-12-12
+Branch: feature/backend-task-01
+
+Summary of Changes:
+1. Typography & Palette (client/index.html, client/src/styles/tokens.css, client/src/styles/primitives.css)
+   - Switched typography tri-stack to Playfair Display (display), Inter (UI/body), and JetBrains Mono (data/IDs).
+   - Replaced Electric Purple (#A855F7 / #7C3AED) with Architectural Brass (#D97706 / #B45309 / #FEF3C7) and set --border-focus to #114B38.
+   - Added crisp :focus-visible outlines on .od-btn.
+
+2. Landing & Portal UX (LandingPage.jsx, GuardScannerPage.jsx, StudentGatepassPage.jsx, auth & dashboard pages)
+   - Refined LandingPage hero CTA hierarchy (single primary CTA + secondary Guard Scanner) and added an interactive hostel wing switcher.
+   - Sharpened LandingPage hero lead and doorway directory copy.
+   - Enforced 44px minimum touch targets and aria-pressed states on GuardScannerPage EXIT/ENTRY controls and StudentGatepassPage action buttons.
+   - Added an actionable empty state to StudentGatepassPage.
+   - Aligned remaining --brand-purple-* references to --brand-brass-*.
+   - Replaced all em dashes with hyphens across client/index.html and client/src/.
+
+3. Verification & E2E (client/tests/smoke.mjs, client/package.json)
+   - Added Playwright devDependency and npm run test:e2e smoke suite.
+   - Verified npm run build and npm run test:e2e (8/8 desktop & mobile checks passed).

@@ -20,9 +20,9 @@
 
 ### 2.1 Font Families
 Load via Google Fonts in `client/index.html` with `display=swap`:
-- `--font-display`: `'Bricolage Grotesque', 'Geist', -apple-system, sans-serif` — Editorial hero statements, architectural section headers, portal titles.
-- `--font-sans`: `'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` — Primary UI, navigation, forms, tables, and prose.
-- `--font-mono`: `'Geist Mono', ui-monospace, SFMono-Regular, monospace` — Bed/Room codes (`B-204-A`), QR pass JTIs, countdown timers, Razorpay/dues amounts, and timestamps (`font-variant-numeric: tabular-nums`).
+- `--font-display`: `'Playfair Display', Georgia, serif` - Editorial hero statements, architectural section headers, portal titles.
+- `--font-sans`: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif` - Primary UI, navigation, forms, tables, and prose.
+- `--font-mono`: `'JetBrains Mono', ui-monospace, SFMono-Regular, monospace` - Bed/Room codes (`B-204-A`), QR pass JTIs, countdown timers, Razorpay/dues amounts, and timestamps (`font-variant-numeric: tabular-nums`).
 
 ### 2.2 Type Scale
 | Token | Size / Line-Height | Weight | Tracking | Usage |
@@ -60,19 +60,19 @@ Load via Google Fonts in `client/index.html` with `display=swap`:
 | `--border-hairline` | `#D8CCB5` | Primary 1px structural dividers & sand card borders |
 | `--border-strong` | `#BFB094` | Hover borders, active input borders |
 | `--border-dark-hairline` | `#232B35` | Crisp 1px hairlines inside dark obsidian/slate stages |
-| `--border-focus` | `#7C3AED` | Focus rings (`2px solid` with `2px` offset) |
+| `--border-focus` | `#114B38` | Focus rings (`2px solid` with `2px` offset) |
 
-### 3.2 Brand & Accent Tokens (Forest Green + Electric Purple)
+### 3.2 Brand & Accent Tokens (Forest Green + Architectural Brass)
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
 | `--brand-primary` | `#114B38` | Deep Forest Green — primary CTAs, active nav, brand mark |
 | `--brand-primary-hover` | `#0B3728` | Hover/pressed state for primary actions |
 | `--brand-primary-tint` | `#DFEBE5` | Subtle forest green active highlights, selected bed tint |
 | `--brand-primary-on-dark` | `#34D399` | Readable forest-emerald accent text/dots on `#0B0E11` / `#13181E` |
-| `--brand-purple` | `#A855F7` | Electric Purple — architectural trim, 3D rim highlights, dark-stage badges, hairline accents |
-| `--brand-purple-hover` | `#C084FC` | Hover state for electric purple accents on dark stages |
-| `--brand-purple-deep` | `#6D28D9` | Accessible electric violet (`6.2:1`) for purple labels/text on `#F3ECE0` / `#FBF8F2` |
-| `--brand-purple-tint` | `#EDE4FF` | Soft lavender-sand surface tint for featured/active highlights |
+| `--brand-brass` | `#D97706` | Architectural Brass - trim, dark-stage badges, hairline accents (`--brand-purple` alias) |
+| `--brand-brass-hover` | `#F59E0B` | Hover state for brass accents on dark stages |
+| `--brand-brass-deep` | `#B45309` | Accessible deep amber/brass for labels/text on `#F3ECE0` / `#FBF8F2` |
+| `--brand-brass-tint` | `#FEF3C7` | Soft warm-sand surface tint for featured/active highlights |
 
 ### 3.3 Semantic & Domain State Tokens
 | State | Light Surface Tint | Light Foreground | Dark Stage Tint | Dark Stage Foreground | Domain Usage |
