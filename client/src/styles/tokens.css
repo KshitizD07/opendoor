@@ -6,9 +6,9 @@
 
 :root {
   /* ── 1. Typography Families ─────────────────────────────────────────────── */
-  --font-display: 'Bricolage Grotesque', 'Geist', -apple-system, sans-serif;
-  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* ── 2. Type Scale ──────────────────────────────────────────────────────── */
   --text-display-xl: clamp(2.65rem, 4.8vw, 4.35rem);
@@ -67,28 +67,33 @@
   --border-hairline: #D8CCB5;
   --border-strong: #BFB094;
   --border-dark-hairline: #232B35;
-  --border-focus: #7C3AED;
+  --border-focus: #114B38;
 
-  /* ── 4. Brand Tokens: Forest Green + Electric Purple ────────────────────── */
+  /* ── 4. Brand Tokens: Forest Green + Architectural Brass ────────────────── */
   --brand-primary: #114B38;
   --brand-primary-hover: #0B3728;
   --brand-primary-tint: #DFEBE5;
   --brand-primary-on-dark: #34D399;
 
-  --brand-purple: #A855F7;
-  --brand-purple-hover: #C084FC;
-  --brand-purple-deep: #6D28D9;
-  --brand-purple-tint: #EDE4FF;
+  --brand-brass: #D97706;
+  --brand-brass-hover: #F59E0B;
+  --brand-brass-deep: #B45309;
+  --brand-brass-tint: #FEF3C7;
 
-  /* Compatibility aliases mapped to Electric Purple so existing variants stay consistent */
-  --brand-gold: var(--brand-purple);
-  --brand-gold-hover: var(--brand-purple-hover);
-  --brand-gold-deep: var(--brand-purple-deep);
-  --brand-gold-tint: var(--brand-purple-tint);
+  /* Compatibility aliases mapped to Architectural Brass so existing variants stay consistent */
+  --brand-purple: var(--brand-brass);
+  --brand-purple-hover: var(--brand-brass-hover);
+  --brand-purple-deep: var(--brand-brass-deep);
+  --brand-purple-tint: var(--brand-brass-tint);
 
-  --brand-accent: var(--brand-purple-deep);
-  --brand-accent-hover: #5B21B6;
-  --brand-accent-tint: var(--brand-purple-tint);
+  --brand-gold: var(--brand-brass);
+  --brand-gold-hover: var(--brand-brass-hover);
+  --brand-gold-deep: var(--brand-brass-deep);
+  --brand-gold-tint: var(--brand-brass-tint);
+
+  --brand-accent: var(--brand-brass-deep);
+  --brand-accent-hover: #92400E;
+  --brand-accent-tint: var(--brand-brass-tint);
 
   /* ── 5. Semantic & Domain State Tokens (Light + Dark Stage) ─────────────── */
   --state-success-bg: #E3F5EB;

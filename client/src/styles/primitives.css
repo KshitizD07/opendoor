@@ -62,7 +62,7 @@
 
 .od-logo--dark .od-logo-open { color: var(--text-inverse); }
 .od-logo--dark .od-logo-door { color: var(--brand-purple); font-style: italic; }
-.od-logo--dark .od-logo-mark { color: var(--brand-purple); background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.38); }
+.od-logo--dark .od-logo-mark { color: var(--brand-brass); background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.38); }
 
 /* ── Button ───────────────────────────────────────────────────────────────── */
 .od-btn {
@@ -80,6 +80,11 @@
     transform var(--duration-fast) var(--ease-fast);
   white-space: nowrap;
   text-decoration: none;
+}
+
+.od-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .od-btn:active:not(:disabled) {
