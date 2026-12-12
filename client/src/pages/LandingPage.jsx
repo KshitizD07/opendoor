@@ -129,7 +129,7 @@ export default function LandingPage() {
         </>
       }
     >
-      {/* ── 1. Forest-to-Purple Atmospheric 3D Hero Stage ────────────────── */}
+      {/* ── 1. Forest-to-Brass Atmospheric 3D Hero Stage ─────────────────── */}
       <DoubleDoorEntrance>
         <section className="od-landing-hero od-landing-hero--stage">
           <div className="od-container">
@@ -149,7 +149,7 @@ export default function LandingPage() {
                   <MaskedLineReveal mode="mount" delay={0.66} duration={0.76}>
                     <span>
                       gate verification, built with{' '}
-                      <span style={{ color: 'var(--brand-purple-hover)', fontStyle: 'italic' }}>
+                      <span style={{ color: 'var(--brand-brass-hover)', fontStyle: 'italic' }}>
                         order.
                       </span>
                     </span>
@@ -171,9 +171,6 @@ export default function LandingPage() {
                     <Link to="/guard/scanner" className="od-btn od-btn--secondary od-btn--lg">
                       Guard Scanner
                     </Link>
-                    <Link to="/login" className="od-btn od-btn--ghost od-btn--lg" style={{ color: 'var(--text-inverse)' }}>
-                      Sign In
-                    </Link>
                   </div>
                 </ThresholdReveal>
 
@@ -192,7 +189,7 @@ export default function LandingPage() {
 
                     <div className="od-ledger-cell">
                       <span className="od-label-caps">Gate Pass</span>
-                      <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-purple-hover)' }}>
+                      <span className="od-ledger-value od-mono" style={{ color: 'var(--brand-brass-hover)' }}>
                         Signed QR
                       </span>
                       <span style={{ fontSize: 'var(--text-body-sm)', color: 'var(--text-inverse-muted)' }}>
@@ -216,6 +213,38 @@ export default function LandingPage() {
               {/* Right Floating Boundary-Free 3D Campus & GatePass */}
               <ThresholdReveal mode="mount" direction="right" delay={0.72} duration={0.64}>
                 <div id="wing-preview-slot" className="od-stage-shell">
+                  {wings.length > 1 && (
+                    <div
+                      role="tablist"
+                      aria-label="Select hostel wing"
+                      style={{
+                        display: 'flex',
+                        gap: 'var(--space-2)',
+                        marginBottom: 'var(--space-3)',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      {wings.map((w) => {
+                        const active = w.id === activeWing.id;
+                        return (
+                          <button
+                            key={w.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setSelectedWingId(w.id)}
+                            className={`od-btn od-btn--xs ${active ? 'od-btn--primary' : 'od-btn--ghost'}`}
+                            style={{
+                              color: active ? undefined : 'var(--text-inverse-muted)',
+                              borderColor: active ? undefined : 'var(--border-dark-hairline)',
+                            }}
+                          >
+                            <span className="od-mono">{w.code}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <HostelWingExplorer
                     wing={activeWing}
                     selectedRoom={selectedRoomId}
